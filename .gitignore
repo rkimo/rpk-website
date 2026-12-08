@@ -1,0 +1,11 @@
+.DS_Store
+dist/
+.wrangler/
+node_modules/
+
+# Local only: notes, drafts, setup files and posts
+/.*/
+*.md
+!README.md
+_*
+writing/

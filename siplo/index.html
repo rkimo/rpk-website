@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rikki Kimacovich | Siplo</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="A winery discovery app.">
+  <link rel="canonical" href="https://rikkikimacovich.ca/siplo/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Siplo · Rikki Kimacovich">
+  <meta property="og:description" content="A winery discovery app.">
+  <meta property="og:url" content="https://rikkikimacovich.ca/siplo/">
+  <meta property="og:image" content="https://rikkikimacovich.ca/assets/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=47">
+</head>
+<body>
+  <main class="site-container project-wrap">
+    <a class="home-arrow" href="../" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+
+    <article class="project-page">
+      <header class="post-header">
+        <h1>Siplo</h1>
+        <p class="lede">Self-guided wine routes, built for any wine region and launched in Niagara. Given the seasonality of wine tourism, and enabled by advances in AI coding, this was built and submitted to the App Store in seven days.</p>
+      </header>
+
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Research, curation, design, build, launch</dd></div>
+        <div><dt>Duration</dt><dd>7 days</dd></div>
+        <div><dt>Built with</dt><dd>React Native (Expo), Supabase, RevenueCat, Claude Design</dd></div>
+        <div><dt>Status</dt><dd>Live · <a href="https://siplo.app" target="_blank" rel="noopener">siplo.app</a><span class="accent external-link">&#8599;&#xFE0E;</span></dd></div>
+      </dl>
+
+      <div class="gallery phones">
+        <img src="assets/explore.jpg" alt="Siplo explore screen" width="830" height="1803" loading="lazy">
+        <img src="assets/route.jpg" alt="Siplo route detail: Beamsville Classics" width="830" height="1803" loading="lazy">
+        <img src="assets/map.jpg" alt="Siplo map of Niagara wineries" width="830" height="1803" loading="lazy">
+        <img src="assets/venue-chateau-des-charmes.jpg" alt="Siplo venue detail: Château des Charmes" width="830" height="1803" loading="lazy">
+      </div>
+
+      <div class="post-body">
+        <h2>The gap</h2>
+        <p>Wine regions are often packed with small, independent wineries that are off the beaten path. But most visitors book a tour bus, which is convenient but costly, and often only exposes visitors to more corporate and better known wineries.</p>
+        <p>A self-guided day is a better experience. But until now, there has been no easy way to plan one: where to go, in what order, and what to taste once there.</p>
+
+        <h2>Curation first</h2>
+        <p>Central to the product is a curated route: a set of wineries or venues, in a geographic order that makes sense, with some information and wines to taste at each.</p>
+        <h3>Data structure</h3>
+        <p>Since the routes are the product, I first established a data structure which separates curated content (the route, wine picks and notes) from live data (like opening hours and map locations).</p>
+      </div>
+
+      <div class="gallery">
+        <svg class="flow" viewBox="0 0 760 440" role="img" aria-label="How Siplo’s content is built: curated data from a spreadsheet, and live opening hours from Google Places">
+          <text class="k" x="0" y="16">CURATED · CHANGES WHEN I EDIT IT</text>
+          <rect class="box" x="0" y="34" width="170" height="226" rx="6"/>
+          <text class="t" x="12" y="58">Spreadsheet</text>
+          <path class="rule" d="M12 70H158"/>
+          <text class="r" x="12" y="92">Areas</text><text class="n" x="158" y="92" text-anchor="end">11</text>
+          <path class="rule" d="M12 102H158"/>
+          <text class="r" x="12" y="120">Routes</text><text class="n" x="158" y="120" text-anchor="end">22</text>
+          <path class="rule" d="M12 130H158"/>
+          <text class="r" x="12" y="148">Venues</text><text class="n" x="158" y="148" text-anchor="end">87</text>
+          <path class="rule" d="M12 158H158"/>
+          <text class="r" x="12" y="176">Route stops</text><text class="n" x="158" y="176" text-anchor="end">82</text>
+          <path class="rule" d="M12 186H158"/>
+          <text class="r" x="12" y="204">Wines</text><text class="n" x="158" y="204" text-anchor="end">189</text>
+          <text class="n" x="12" y="246">Five tabs, linked by stable IDs</text>
+          <rect class="box" x="200" y="110" width="118" height="82" rx="6"/><text class="t" x="212" y="134">Build + check</text><text class="n" x="212" y="154">Types fixed; a broken</text><text class="n" x="212" y="169">link fails the build</text>
+          <rect class="box" x="346" y="110" width="118" height="82" rx="6"/><text class="t" x="358" y="134">content.json</text><text class="n" x="358" y="154">Ships in the app:</text><text class="n" x="358" y="169">instant, and offline</text>
+          <rect class="box" x="492" y="110" width="118" height="82" rx="6"/><text class="t" x="504" y="134">Supabase</text><text class="n" x="504" y="154">App refreshes on</text><text class="n" x="504" y="169">launch, no update</text>
+          <path class="ln" d="M170 151H196"/><circle class="dot" cx="197" cy="151" r="2.6"/>
+          <path class="ln" d="M318 151H342"/><circle class="dot" cx="343" cy="151" r="2.6"/>
+          <path class="ln" d="M464 151H488"/><circle class="dot" cx="489" cy="151" r="2.6"/>
+          <path class="ln" d="M610 151H636"/><circle class="dot" cx="637" cy="151" r="2.6"/>
+          <path class="rule dash" d="M0 292H610"/>
+          <text class="k" x="0" y="318">LIVE · CHANGES ON ITS OWN</text>
+          <rect class="box" x="200" y="340" width="118" height="92" rx="6"/><text class="t" x="212" y="364">Google Places</text><text class="n" x="212" y="384">Opening hours</text><text class="n" x="212" y="399">and open now</text>
+          <rect class="box" x="346" y="340" width="264" height="92" rx="6"/><text class="t" x="358" y="364">Server function</text><text class="n" x="358" y="384">Keeps the Google key off the phone;</text><text class="n" x="358" y="399">only looks up Siplo’s own venues</text><text class="n" x="358" y="414">The phone keeps each answer for 6 hours</text>
+          <path class="ln" d="M318 381H342"/><circle class="dot" cx="343" cy="381" r="2.6"/>
+          <path class="ln" d="M610 381H636"/><circle class="dot" cx="637" cy="381" r="2.6"/>
+          
+          <rect class="box" x="640" y="104" width="112" height="328" rx="18"/>
+          <path class="ln" d="M680 116H712"/>
+          <text class="t" x="696" y="254" text-anchor="middle">Siplo</text>
+          <text class="n" x="696" y="274" text-anchor="middle">routes, picks</text>
+          <text class="n" x="696" y="289" text-anchor="middle">and live hours</text>
+          </svg>
+      </div>
+
+      <div class="post-body">
+        <h3>Built for any region</h3>
+        <p>Every region shares the same structure, so adding one only requires new content rather than new code. Niagara came first, but it is easy to implement any other region.</p>
+      </div>
+
+      <div class="gallery">
+        <svg class="flow" viewBox="0 0 760 300" role="img" aria-label="Every region uses the same structure: Niagara is live, and the Finger Lakes, the Hamptons, Napa Valley and the Okanagan can be added as new content">
+          <text class="k" x="0" y="12">EACH REGION · SAME STRUCTURE</text>
+          <rect class="box" x="0" y="30" width="176" height="40" rx="6"/>
+          <text class="t" x="12" y="55">Niagara</text>
+          <text class="n" x="164" y="55" text-anchor="end">Live · 22 routes</text>
+          <path class="ln" d="M176 50C 220 50, 216 154, 258 154"/>
+          <rect class="boxd" x="0" y="82" width="176" height="40" rx="6"/>
+          <text class="td" x="12" y="107">Finger Lakes</text>
+          <text class="n" x="164" y="107" text-anchor="end">Next</text>
+          <path class="lnd" d="M176 102C 220 102, 216 154, 258 154"/>
+          <rect class="boxd" x="0" y="134" width="176" height="40" rx="6"/>
+          <text class="td" x="12" y="159">The Hamptons</text>
+          <text class="n" x="164" y="159" text-anchor="end">Next</text>
+          <path class="lnd" d="M176 154C 220 154, 216 154, 258 154"/>
+          <rect class="boxd" x="0" y="186" width="176" height="40" rx="6"/>
+          <text class="td" x="12" y="211">Napa Valley</text>
+          <text class="n" x="164" y="211" text-anchor="end">Next</text>
+          <path class="lnd" d="M176 206C 220 206, 216 154, 258 154"/>
+          <rect class="boxd" x="0" y="238" width="176" height="40" rx="6"/>
+          <text class="td" x="12" y="263">Okanagan</text>
+          <text class="n" x="164" y="263" text-anchor="end">Next</text>
+          <path class="lnd" d="M176 258C 220 258, 216 154, 258 154"/>
+          <circle class="dot" cx="261" cy="154" r="2.6"/>
+          <rect class="box" x="264" y="106" width="272" height="96" rx="6"/>
+          <text class="t" x="278" y="132">Same five tabs</text>
+          <text class="n" x="278" y="156">Areas, routes, venues, route stops and wines</text>
+          
+          <text class="n" x="278" y="180">A new region is new content, not new code</text>
+          
+          <path class="ln" d="M536 154H596"/><circle class="dot" cx="597" cy="154" r="2.6"/>
+          <rect class="box" x="600" y="30" width="112" height="248" rx="18"/>
+          <path class="ln" d="M640 42H672"/>
+          <text class="t" x="656" y="148" text-anchor="middle">Siplo</text>
+          <text class="n" x="656" y="168" text-anchor="middle">one app,</text>
+          <text class="n" x="656" y="183" text-anchor="middle">pick a region</text>
+          </svg>
+      </div>
+
+      <div class="post-body">
+        <h2>Design</h2>
+        <h3>Wireframes</h3>
+        <p>I created 14 annotated frames across six screens, including their empty, locked, editing and filtered states, with 44 lettered callouts.</p>
+      </div>
+
+      <div class="gallery">
+        <img src="assets/wireframes.png" alt="Lo-fi wireframes of Siplo: Explore, Routes, a route, and the map" width="3456" height="1688" loading="lazy">
+      </div>
+
+      <div class="post-body">
+        <h3>Design system</h3>
+        <p>This was created right when Claude Design was released and new design AI tools were gaining traction. I experimented with some tools, and quickly learned that a design system must be defined and enforceable in order to avoid inconsistencies when building the app out with AI.</p>
+        <p>I created a warm and friendly design system that paired an editorial tone with friendly hand-drawn characters.</p>
+      </div>
+
+      <div class="gallery">
+        <img src="assets/design-system.png" alt="The Siplo design system: colours, type, components and hand-drawn illustrations" width="3200" height="1640" loading="lazy">
+      </div>
+
+      <div class="post-body">
+        <p>It comprises 74 named values for colour, type and spacing, 18 components and 7 drawn illustrations. A skill file (SKILL.md) and lint checks kept the designs consistent. For the build, I set up a design rules file (DESIGN.md). To make sure AI-generated code didn’t drift from it, I also created a design-review skill (.claude/skills/design-review/) that screenshots each screen and checks it against those rules.</p>
+      </div>
+
+      <div class="post-body">
+        <h3>Copy</h3>
+        <p>Although I generally avoid AI writing, for the sake of efficiency and considering the volume of text required (about 11,000 words across 87 wineries, 189 wines and 22 routes), most text was initially AI-generated, then rewritten with the Claude skill <a class="code-link" href="https://github.com/blader/humanizer" target="_blank" rel="noopener"><code>~/.claude/skills/humanizer/</code></a>, and finally reviewed by me.</p>
+        <p>It followed a persona of “Eve Vine” that I established: chatty, knowledgeable and lightly playful.</p>
+      </div>
+
+      <div class="gallery note-card">
+        <img src="assets/eve-note.png" alt="An Eve Vine note in the app: why we sent you to Château des Charmes, and which wines to taste" width="748" height="366" loading="lazy">
+      </div>
+
+      <div class="post-body">
+        <h2>Key decisions</h2>
+      </div>
+      <div class="decision">
+        <video src="assets/flow-onboarding.mp4" poster="assets/flow-onboarding-poster.jpg" width="828" height="1798" autoplay muted loop playsinline></video>
+        <div>
+          <h3>Onboarding to educate the user</h3>
+          <p>The onboarding is not a necessary feature, but it was instead created as a tool to briefly educate the user on the functionality of the app. For example, it lets the user know that the venues feature more than just wine, and also gives some safety disclaimers (like pacing the day and spitting at tastings, which can be important considering the self-guided nature that may involve driving).</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <video src="assets/flow-map-to-route.mp4" poster="assets/flow-map-to-route-poster.jpg" width="828" height="1798" autoplay muted loop playsinline></video>
+        <div>
+          <h3>The free map leads to the routes</h3>
+          <p>There is a free map available for browsing, but it also leads to paid routes if relevant.</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <img src="assets/locked-route.jpg" alt="A locked Siplo route: The Spirits Trail, its stops outlined, with Unlock this route for $20" width="830" height="1803" loading="lazy">
+        <div>
+          <h3>Locked routes show a preview</h3>
+          <p>A paid route reveals an enticing preview including number of stops, length of the day, and short biographies of each venue.</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <video src="assets/flow-route-to-maps.mp4" poster="assets/flow-route-to-maps-poster.jpg" width="828" height="1800" autoplay muted loop playsinline></video>
+        <div>
+          <h3>Siplo plans the day but your native maps app drives it</h3>
+          <p>This was an early decision made both to simplify the app and to keep usability at the centre. An in-app navigation system could fail if the app were closed or ran into memory constraints. Handing navigation off to the user’s preferred maps app (Google Maps or Apple Maps) avoids that, and has the added benefit that people are already familiar with it.</p>
+        </div>
+      </div>
+      <div class="post-body">
+        <h2>Reflection</h2>
+        <div class="takeaways">
+          <div><h3>A passion project first</h3><p>Siplo began as an idea years ago when I was frustrated that more niche wineries were not getting visited as much as they deserved. I briefly designed it and set out to learn Swift but evidently it was a massive project to do alone. Once AI made the development feasible, I quickly built out the app.</p></div>
+          <div><h3>Is a mobile app the right interface?</h3><p>There most definitely are successful apps using this model (see Shaka Guide, which generates millions a year), but I suspect that the growing popularity and capabilities of LLMs may replace the “app tour guide”.</p></div>
+          <div><h3>Revenue</h3><p>Ultimately, the app’s revenue model is fragile. There is no subscription or recurring revenue, and it could easily be replaced at some point by an LLM. My plan is to make the app free and offer it to tourism boards for wider distribution.</p></div>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script src="../site.js?v=5"></script>
+</body>
+</html>

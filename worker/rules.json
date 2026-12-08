@@ -1,0 +1,14 @@
+{
+  "_about": "Rules for the Recent thoughts section on the home page. Tweet IDs are the long number at the end of a tweet's link.",
+  "minLength": 200,
+  "show": 2,
+  "hide": [
+    "2124590597008933033"
+  ],
+  "hideIfContains": [
+    "Dario hater"
+  ],
+  "pin": [
+    "2112430408360919385"
+  ]
+}

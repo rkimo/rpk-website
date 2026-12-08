@@ -1,0 +1,761 @@
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rikki Kimacovich | Curio</title>
+<meta name="description" content="A concept for an application that addresses taste and curation.">
+  <link rel="canonical" href="https://rikkikimacovich.ca/curio/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Curio · Rikki Kimacovich">
+  <meta property="og:description" content="A concept for an application that addresses taste and curation.">
+  <meta property="og:url" content="https://rikkikimacovich.ca/curio/">
+  <meta property="og:image" content="https://rikkikimacovich.ca/assets/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap">
+<style>
+/* Layout: V2's content and palette, told as you scroll. Each section pins to the screen; its pieces arrive one at a time and pile up; once all are in, the page moves on. A fixed top bar names the current section and a hairline shows progress. Without JS, on phones, or with reduced motion, everything is simply shown in order. */
+:root{
+  --paper:#f5f5f5;      /* page */
+  --panel:#ecebe6;      /* bubble band, image panels */
+  --ink:#0b0b0b;        /* text */
+  --grey:#8f8e89;       /* labels, secondary */
+  --line:#d5d4cf;       /* dividers */
+  --sans:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif; /* Source Serif 4, set up as on her own site (rpk-website): opsz 60 for reading text, -0.01em tracking */
+  --bar:68px;
+  color-scheme:light;   /* light only, whatever the device setting (2026-11-30): the header video is light and can't follow a dark page */
+}
+:root[data-theme="dark"]{--paper:#111;--panel:#1a1a18;--ink:#ededea;--grey:#85847e;--line:#2d2d2a;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--sans);margin:0;-webkit-font-smoothing:antialiased}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px),4vw);padding-right:max(16px,env(safe-area-inset-right,0px),4vw)}
+.wrap{max-width:1240px;margin:0 auto;width:100%}
+a{color:inherit;text-underline-offset:.15em;text-decoration-thickness:1px}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--paper)}
+.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:10;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px)}
+.top .wrap{height:var(--bar);display:flex;justify-content:center;align-items:center}
+.top b{font-weight:500;font-size:16px}
+.top nav{display:flex;gap:clamp(20px,3.4vw,52px)}
+.top nav a{text-decoration:none;color:var(--grey);white-space:nowrap;font:500 clamp(17px,1.55vw,24px)/1 var(--sans);letter-spacing:-.01em;transition:color .25s}
+.top nav a i{font-style:normal;font-size:.62em;margin-right:6px;vertical-align:.35em}
+.top nav a.on{color:var(--ink)}
+.top .now{justify-self:end;color:var(--ink)}
+.top .back{position:absolute;left:max(16px,calc(1.88*min(1vw,16px)));top:0;height:var(--bar);display:flex;align-items:center;color:var(--grey);text-decoration:none;transition:color .25s}
+.top .back:hover,.top .back:focus-visible{color:var(--ink)}
+.top .back svg{width:22px;height:22px;display:block;margin-left:-4px}
+.progress{position:absolute;left:0;top:0;height:1.5px;background:var(--ink);width:0}
+
+/* shared type */
+.label{font:500 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin:0 0 20px}
+.label i{font-style:normal;color:var(--ink);margin-right:6px}
+.statement{font:500 clamp(38px,5.2vw,76px)/1.02 var(--sans);letter-spacing:-.035em;margin:0;max-width:14ch;text-wrap:balance}
+.statement em{font-style:normal;color:var(--grey)}
+.support{font:400 clamp(18px,1.5vw,21px)/1.45 var(--serif);max-width:38ch;margin:22px 0 0}
+/* footnote marks: proportional digits so a "1" doesn't carry the wide side-space of a tabular figure, no added gap, and a size capped so the big History text doesn't get an oversized mark */
+sup.fn{font:500 min(.5em,12px)/0 var(--sans);font-variant-numeric:proportional-nums;vertical-align:.8em;margin-left:0;color:inherit}
+/* the 40px History text has a wider space built into its period, so pull its mark in to match the ~2.5px gap everywhere else */
+.w > sup.fn{margin-left:-1px;font-size:.55em;font-family:var(--serif);font-weight:400}
+sup.fn a{text-decoration:none}
+
+/* hero */
+.hero{background:var(--paper);position:relative;overflow:hidden} /* the video's background is the page colour (#f5f5f5), so the header has no visible edge */
+.hero{height:78svh}
+/* portrait screens: a square header keeps the sphere and its orbit in frame (the video is 16:9, so a tall crop showed only its middle third) */
+@media (orientation:portrait){ .hero{height:auto;aspect-ratio:1/1;max-height:78svh} }
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+@media (prefers-reduced-motion:reduce){.hero{background:url(assets/case-study/header-taste-sphere-16s-float-last.jpg?v=2) center/cover} .hero-video{display:none}}
+.field{position:absolute;inset:0}
+.bub{position:absolute;border-radius:50%;transform:translate(-50%,-50%);filter:blur(var(--bl,1.2px));
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,0) 30%),radial-gradient(circle at 60% 64%,var(--a),var(--b) 62%,rgba(255,255,255,0) 74%);
+  animation:drift 14s ease-in-out infinite}
+@keyframes drift{50%{margin-top:-10px}}
+.p1{--a:#c08ad8;--b:#e6b7c9} .p2{--a:#3a3550;--b:#e3a37c} .p3{--a:#f0c890;--b:#e9c3e6} .p4{--a:#6b6f78;--b:#dcdcea} .p5{--a:#8fb7cf;--b:#e5eef2} .p6{--a:#b5b2a8;--b:#efeee9}
+/* opener */
+/* opener, matched to the-brandidentity.com insight pages (measured at 1539px: margins 29, columns 219 / 976 / 219 with 34 gaps,
+   1px rule, title 58.8px, specs 11.7px labels and 14.9px values, tags 21.4px, a 100px gap, then the serif intro indented 126px each side) */
+.opener{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4.457fr) minmax(0,1fr);column-gap:calc(2.2*var(--hv));border-top:1px solid var(--ink);padding-top:calc(1.43*var(--hv));margin-bottom:calc(6.5*var(--hv))}
+.specs{margin:0;display:grid;gap:calc(1.23*var(--hv));align-content:start;padding-top:calc(1.3*var(--hv))}
+.specs dt{font:300 max(10px,calc(.76*var(--hv)))/1.35 var(--sans);text-transform:uppercase;color:var(--ink)}
+.specs dd{margin:0;font:400 max(13px,calc(.97*var(--hv)))/1.25 var(--serif)}
+.headline{font:400 max(32px,calc(3.82*var(--hv)))/1.07 var(--sans);letter-spacing:-.012em;margin:0;text-wrap:balance}
+.media{margin:0;padding-top:calc(1.3*var(--hv));font:300 max(15px,calc(1.39*var(--hv)))/1.35 var(--sans)}
+@media (max-width:820px){ .opener{grid-template-columns:minmax(0,1fr);row-gap:16px;padding-top:16px;margin-bottom:40px} .specs,.media{padding-top:0} .media{order:3} .bigtext{padding-inline:0} }
+.hero .support{max-width:30ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:36px;font:400 14px/1.3 var(--sans)}
+.facts span{color:var(--grey);margin-right:8px}
+.ph{font:400 12px/1 var(--sans);color:var(--grey)}
+.hero .ph{position:absolute;right:max(16px,env(safe-area-inset-right,0px),4vw);top:calc(var(--bar) + 16px)}
+.scroll-cue{display:flex;align-items:center;gap:12px;margin-top:36px;font:500 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.scroll-cue::after{content:"";width:48px;height:1px;background:var(--grey)}
+
+/* scenes */
+.scene{position:relative}
+.stage{min-height:100svh;display:grid;align-items:center;padding-block:calc(var(--bar) + 32px) 40px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center}
+.meter{height:1px;background:var(--line);margin-top:28px;max-width:360px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink)}
+.pin .pinned .stage{position:sticky;top:0;height:100svh;min-height:0}
+html:not(.pin) .meter{display:none}
+
+/* pieces that arrive one by one */
+.js.pin .step{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
+.js.pin .step.in{opacity:1;transform:none}
+
+/* problem cards */
+.stack{display:grid;gap:14px}
+.card{border-top:1.5px solid var(--ink);padding-top:14px}
+.card .n{font:500 12px/1 var(--sans);color:var(--grey);display:block;margin-bottom:10px}
+.card h3{font:500 clamp(20px,1.8vw,26px)/1.15 var(--sans);letter-spacing:-.015em;margin:0 0 6px}
+.card p{margin:0;font:400 16px/1.45 var(--serif)}
+.kicker{font:500 clamp(24px,2.6vw,36px)/1.1 var(--sans);letter-spacing:-.025em;margin:8px 0 0;max-width:20ch}
+.kicker em{font-style:normal;color:var(--grey)}
+
+/* numbers */
+.nums{display:grid;gap:18px}
+.nums div{border-top:1.5px solid var(--ink);padding-top:12px}
+.nums b{display:block;font:500 clamp(56px,8vw,120px)/.9 var(--sans);letter-spacing:-.05em}
+.nums span{display:block;margin-top:10px;font:400 15px/1.4 var(--sans);color:var(--grey)}
+
+/* how might we */
+/* how might we: same page colours, centred serif; fades in and out as it passes through the screen (JS sets --o) */
+/* how might we: Opportunity blurs out as this line comes into focus in the same place; the line holds in the centre
+   while Opportunity's empty screen scrolls away, then scrolls up normally ahead of Solution. Without pinning it's just a centred line. */
+.hmw{color:var(--ink)}
+.hmw .stage{align-items:center}
+.hmw .wrap{display:grid;justify-items:center;text-align:center}
+.js.pin .hmw .stage{min-height:100svh}
+.js.pin .hmw .wrap{position:fixed;inset:0;place-items:center;align-content:center;padding:0 max(16px,4vw);z-index:2;pointer-events:none;opacity:0;max-width:none}
+.js.pin #opportunity{position:relative;z-index:1}
+.js.pin #solution{position:relative;z-index:3;background:var(--paper)}
+.js.pin #solution ~ *{position:relative;z-index:3;background:var(--paper)}
+.hmw .label{color:var(--grey)}
+.hmw p.q{font:400 clamp(28px,3.4vw,48px)/1.25 var(--serif);letter-spacing:-.01em;margin:0;max-width:30ch;text-wrap:balance}
+
+/* solution: text and visual swap together */
+.swap{position:relative;display:grid}
+.js.pin .swap > *{grid-area:1/1}
+/* without pinning (phones, short windows, reduced motion): the six steps stack, and the drawing stays in view beside or above them, following whichever step is being read */
+html:not(.pin) .swap{gap:clamp(56px,12svh,120px)}
+html:not(.pin) #solution .dots{display:none}
+html:not(.pin) #solution .split{align-items:start}
+html:not(.pin) #solution .solviz{position:sticky;top:calc(var(--bar) + 4svh);align-self:start;z-index:1;background:var(--paper)}
+@media (max-width:820px){ html:not(.pin) #solution .solviz{top:var(--bar);padding-bottom:12px} html:not(.pin) #solution .solviz .img{max-height:34svh} }
+html:not(.pin) #problem .grid{align-items:start}
+html:not(.pin) #problem .swap2{gap:clamp(48px,10svh,96px)}
+html:not(.pin) #problem .bar4{display:none}
+html:not(.pin) #problem .pviz{position:sticky;top:calc(var(--bar) + 4svh);align-self:start;z-index:1;background:var(--paper)}
+@media (max-width:820px){ html:not(.pin) #problem .pviz{top:var(--bar);padding-bottom:12px;max-height:34svh} }
+.js.pin .swap > .frame{opacity:0;transition:opacity .45s ease;pointer-events:none}
+.js.pin .swap > .frame.on{opacity:1;pointer-events:auto}
+.tag{font:500 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:14px}
+.frame h3{font:500 clamp(28px,3vw,42px)/1.05 var(--sans);letter-spacing:-.03em;margin:0;text-wrap:balance}
+.frame .support{font-size:clamp(17px,1.35vw,19px);margin-top:16px}
+.dots{display:flex;gap:8px;margin-top:26px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--ink)}
+figure{margin:0;display:grid;gap:10px;min-width:0}
+.panel{background:var(--panel);aspect-ratio:5/4;max-height:min(62svh,560px);width:100%;position:relative;overflow:hidden;display:grid;place-items:center;border-radius:6px}
+figcaption{font:400 13px/1.4 var(--sans);color:var(--grey)}
+.phone{height:78%;aspect-ratio:9/19;border:1px solid var(--ink);border-radius:28px;position:relative;overflow:hidden;background:var(--paper)}
+.phone::after{content:"";position:absolute;top:10px;left:50%;width:36%;height:3px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:root[data-theme="dark"] .phone img{filter:invert(1)}
+.phone .glow{position:absolute;inset:18% 12% 38%;border-radius:50%;filter:blur(16px);opacity:.8}
+.phone .dial{position:absolute;left:14px;right:14px;bottom:26px;height:1px;background:var(--ink)}
+.phone .dial i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1px solid var(--ink);transform:translate(-50%,-50%)}
+.phone .dl{position:absolute;left:14px;right:14px;bottom:36px;display:flex;justify-content:space-between;font:400 9px/1 var(--sans);color:var(--grey)}
+.phone .chip{position:absolute;left:14px;font:500 9px/1 var(--sans);border:1px solid var(--ink);border-radius:99px;padding:4px 7px;background:var(--paper)}
+.phone .row{position:absolute;left:14px;right:14px;height:1px;background:var(--line)}
+.pair{display:flex;gap:8%;justify-content:center;width:100%;height:78%}
+.pair .phone{height:100%}
+
+/* decisions + risks piles */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.6vw,36px) clamp(22px,3vw,44px)}
+.grid3{display:grid;gap:18px}
+.item{border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.item h3{font:500 19px/1.25 var(--sans);margin:0 0 6px}
+.item p{margin:0;font:400 16px/1.5 var(--serif)}
+
+/* problem: four boxes, each with a visual placeholder, filling the right side */
+#problem .split{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(14px,1.6vw,24px);height:calc(100svh - var(--bar) - 110px)}
+.box{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.box .viz{flex:1;min-height:90px;border-radius:6px;position:relative;overflow:hidden;background:var(--panel)}
+.box .viz::before{content:"";position:absolute;inset:-20%;filter:blur(28px);background:var(--g)}
+.box .viz span{position:absolute;left:12px;bottom:10px;font:400 11px/1 var(--sans);color:var(--grey)}
+.box .n{font:500 12px/1 var(--sans);color:var(--grey);margin-right:8px}
+.box h3{font:500 clamp(18px,1.6vw,23px)/1.15 var(--sans);letter-spacing:-.015em;margin:0;display:flex;align-items:baseline}
+.box p{margin:0;font:400 clamp(14px,1.1vw,16px)/1.45 var(--serif)}
+.g1{--g:radial-gradient(40% 50% at 35% 40%,#e3a37c,transparent 70%),radial-gradient(45% 55% at 70% 65%,#c08ad8,transparent 70%)}
+.g2{--g:radial-gradient(50% 60% at 50% 50%,#3a3550,transparent 70%),radial-gradient(35% 40% at 25% 30%,#f0c890,transparent 70%)}
+.g3{--g:radial-gradient(45% 55% at 60% 40%,#6b6f78,transparent 70%),radial-gradient(40% 45% at 30% 70%,#8fb7cf,transparent 70%)}
+.g4{--g:radial-gradient(40% 50% at 40% 60%,#b5b2a8,transparent 70%),radial-gradient(40% 50% at 70% 35%,#e6b7c9,transparent 70%),radial-gradient(30% 35% at 20% 25%,#8fb7cf,transparent 70%)}
+@media (max-width:820px){ #problem .split{grid-template-columns:minmax(0,1fr)} .boxes{height:auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto} .box .viz{flex:none;aspect-ratio:16/9} }
+
+
+/* problem, variation A: the title card lifts away, then the four points take over */
+.vA{--h:1;--s:1}
+.vA .stage{padding:0;display:block}
+.vA .final{font:500 clamp(36px,4.2vw,60px)/1.02 var(--sans);letter-spacing:-.035em;margin:0;max-width:11ch;text-wrap:balance}
+.vA .bar4{transition:opacity .4s}
+.vA.done .bar4{opacity:0}
+.big{font:500 clamp(44px,7.4vw,112px)/.98 var(--sans);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.vA .pts{position:absolute;inset:0;display:grid;align-items:center;padding-top:var(--bar);opacity:var(--s);transform:translateY(calc((1 - var(--s)) * -30px))}
+.vA .pts .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7.5fr);gap:clamp(28px,4vw,64px);align-items:center}
+.vA .img{position:relative;overflow:hidden;border-radius:6px;background:var(--panel);height:min(66svh,620px)}
+.vA .img::before{content:"";position:absolute;inset:-20%;filter:blur(32px);background:var(--g)}
+.vA .img span{position:absolute;right:14px;bottom:12px;font:400 12px/1 var(--sans);color:var(--grey);z-index:1}
+.vA .crumb{font:500 clamp(18px,1.6vw,22px)/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 28px}
+.vA h3{font:500 clamp(24px,2.4vw,36px)/1.08 var(--sans);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.vA .txt p{margin:12px 0 0;font:400 clamp(16px,1.3vw,20px)/1.55 var(--serif);max-width:44ch}
+.vA .n{font:inherit;color:inherit;margin:0} /* the number matches its heading */
+.vA .n::after{content:"\2014"} /* 01—It is run by... */
+.swap2{display:grid;gap:28px}
+.pin .swap2 > *{grid-area:1/1}
+.js.pin .swap2 > *{opacity:0;transition:opacity .45s ease}
+.js.pin .swap2 > .on{opacity:1}
+.js.pin .swap2 > :not(.on){pointer-events:none;user-select:none} /* hidden points can't be clicked or selected, so the visible one can be copied */
+html:not(.pin) .vA .bar4,html:not(.pin) .vA .crumb{display:none}
+html:not(.pin) .vA .pts .grid > .swap2{order:-1}
+/* the Problem visual (assets/case-study/problem-viz.js): one drawing that changes with the four points */
+.vA .pviz{background:none;overflow:visible} /* on the page's own background, no panel */
+.vA .pviz::before{display:none}
+.vA .pviz svg{position:relative;z-index:1;width:100%;height:100%;display:block}
+.vA .pviz text{font-family:var(--sans)}
+html:not(.pin) .vA .pts .grid > .pviz{order:-1}
+/* the Solution visual (assets/case-study/solution-viz.js): one drawing through the six steps */
+:root{--soft:#c9c8c2}
+:root[data-theme="dark"]{--soft:#4a4a46}
+.solviz .img{aspect-ratio:5/4;max-height:min(66svh,600px);width:100%}
+.solviz svg{width:100%;height:100%;display:block;overflow:visible}
+.solviz text{font-family:var(--sans)}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:820px){ .solviz{order:-1} }
+.bar4{display:flex;gap:6px;margin-top:24px;max-width:320px}
+.bar4 i{flex:1;height:2px;background:var(--line);transition:background .3s}
+.bar4 i.on{background:var(--ink)}
+@media (max-width:820px){
+  .vA .pts{position:relative;opacity:1;transform:none;padding-block:calc(var(--bar) + 40px) 56px}
+  .vA .pts .grid{grid-template-columns:minmax(0,1fr)}
+  .vA .img{height:56vw}
+}
+
+
+/* history: big serif paragraphs (after The Brand Identity), words darken as you scroll */
+.hist .stage{min-height:0;align-items:start;padding-top:calc(var(--bar) + 24px);padding-bottom:calc(6.5*var(--hv));padding-left:max(16px,calc(1.88*min(1vw,16px)));padding-right:max(16px,calc(1.88*min(1vw,16px)))}
+/* on very wide screens the opener and History stop growing at 1600px (their vw sizes are capped through --hv), centred like the rest of the page */
+.hist{--hv:min(1vw,16px)}
+.hist .wrap{max-width:1600px}
+.bigtext{display:grid;gap:.7em;max-width:none;padding-inline:calc(8.2*var(--hv))}
+/* the question: stays inline in the paragraph; a soft ambient glow (placed by JS behind its text) fades up and breathes */
+.bigtext{position:relative;isolation:isolate}
+.qglow{position:absolute;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(42% 70% at 22% 50%,rgba(227,163,124,.4),transparent 72%),radial-gradient(42% 70% at 55% 50%,rgba(192,138,216,.36),transparent 72%),radial-gradient(38% 66% at 85% 50%,rgba(143,183,207,.36),transparent 72%);
+  background-size:140% 100%;filter:blur(18px);opacity:var(--qo,0);animation:qbreathe 4.5s ease-in-out infinite}
+html:not(.pin) .qglow{opacity:.5}
+@keyframes qbreathe{0%,100%{transform:scale(1);filter:blur(18px);background-position:0% 50%}50%{transform:scale(1.07);filter:blur(24px) brightness(1.08) hue-rotate(-14deg);background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.qglow{animation:none}}
+.bigtext p{margin:0;font:400 max(24px,calc(2.78*var(--hv)))/1.15 var(--serif);text-wrap:pretty}
+@media (max-width:820px){ .bigtext{padding-inline:0} } /* phones: History lines up with the opener (the earlier phone rule was overridden by .bigtext above) */
+.big .no{color:var(--grey)}
+
+/* risks: one wide column that fills the screen height */
+#risks .split,#opportunity .split{grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:stretch}
+#risks .split > div:first-child,#opportunity .split > div:first-child{align-self:center}
+.opp-fig{margin-top:24px}
+.opp-fig .panel{aspect-ratio:16/9;max-height:24svh}
+.list1{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:calc(100svh - var(--bar) - 140px)}
+.list1 .item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px clamp(20px,3vw,48px);padding-top:18px;flex:1;align-content:start}
+.list1 .item h3{font-size:clamp(20px,1.8vw,26px);letter-spacing:-.015em}
+.list1 .item p{font-size:clamp(16px,1.25vw,19px);line-height:1.55}
+.list1 .item p a{text-underline-offset:.15em;text-decoration-color:var(--grey)}
+@media (max-width:820px){ .list1{min-height:0} .list1 .item{grid-template-columns:minmax(0,1fr)} #risks .split,#opportunity .split{grid-template-columns:minmax(0,1fr)} .opp-fig .panel{max-height:none} }
+
+/* future visual */
+.dev{display:flex;gap:8%;align-items:center;justify-content:center;width:100%}
+.watch{width:14%;aspect-ratio:.82;border:1px solid var(--ink);border-radius:26%;position:relative;background:radial-gradient(circle at 45% 40%,#d9b8e8,transparent 70%)}
+.watch::before,.watch::after{content:"";position:absolute;left:24%;right:24%;height:42%;border:1px solid var(--ink)}
+.watch::before{bottom:100%;border-bottom:0;border-radius:8px 8px 0 0}
+.watch::after{top:100%;border-top:0;border-radius:0 0 8px 8px}
+.glasses{display:flex;align-items:center;width:36%}
+.glasses i{flex:1;aspect-ratio:1.25;border:1px solid var(--ink);border-radius:44% 44% 48% 48%;background:radial-gradient(circle at 40% 40%,#f0c890,transparent 72%)}
+.glasses b{width:12%;height:10px;border-top:1px solid var(--ink);border-radius:50% 50% 0 0;margin-top:-16px}
+.orb{width:17%;aspect-ratio:1;border-radius:50%;filter:blur(2px);background:radial-gradient(circle at 34% 30%,#fff 0 6%,transparent 30%),radial-gradient(circle at 60% 64%,#8fb7cf,#e5eef2 62%,transparent 74%)}
+
+/* closing + notes */
+.closing{padding:0}
+.closing-visual{aspect-ratio:16/9;width:min(100%,calc(100svh * 16 / 9));margin:0 auto;background:var(--panel);position:relative;overflow:hidden} /* keeps the image's own shape: shrinks with the window, and on wide windows stops at the screen height and sits centred */
+.closing-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.closing-visual::before{content:"";position:absolute;inset:-20%;filter:blur(60px);background:radial-gradient(35% 45% at 30% 40%,#b9a8f2,transparent 70%),radial-gradient(40% 50% at 70% 60%,#8fb7cf,transparent 70%),radial-gradient(30% 40% at 55% 25%,#e6b7c9,transparent 70%);opacity:.7}
+.notes{border-top:1px solid var(--line);padding-block:28px 64px;columns:2;column-gap:64px;max-width:1080px}
+.notes .note{display:block;position:relative;break-inside:avoid;margin:0 0 20px;padding-left:2em;max-width:62ch;font:400 clamp(15px,1.15vw,17px)/1.6 var(--sans);color:color-mix(in srgb,var(--ink) 78%,var(--paper));text-decoration:none;text-wrap:pretty}
+.notes .note a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.18em}
+.notes .note a:hover{text-decoration-color:currentColor}
+.notes .note a.num{position:absolute;left:0;top:0;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;text-decoration:none}
+.notes .note a.num:hover{text-decoration:underline;text-underline-offset:.18em}
+/* colophon: how the page was made, unnumbered, under the footnotes and across both columns */
+.notes .colophon{column-span:all;border-top:1px solid var(--line);margin:36px 0 0;padding-top:24px;max-width:none;font:300 clamp(13px,1vw,15px)/1.6 var(--sans);letter-spacing:.005em;color:color-mix(in srgb,var(--ink) 62%,var(--paper));text-wrap:pretty}
+.notes .colophon a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.18em}.notes .colophon a:hover{text-decoration-color:currentColor}
+/* a quick highlight on whatever a footnote jump lands on, which then fades */
+/* footnote jumps highlight just the words, like a link to #:~:text= on a page; the highlight holds, then fades */
+@property --fn-hl{syntax:'<color>';inherits:true;initial-value:transparent}
+:root{--fn-hl:transparent;transition:--fn-hl .6s ease-out}
+:root.fn-hl-on{--fn-hl:Highlight;transition:none}
+::highlight(fn){background-color:var(--fn-hl)}
+
+@media (max-width:980px){ .top nav{gap:16px} .top nav a{font-size:14px} .top nav a i{display:none} }
+@media (max-width:560px){ .top nav a:nth-child(n){font-size:12.5px} .top nav{gap:12px} }
+@media (max-width:820px){
+  .split,.grid2{grid-template-columns:minmax(0,1fr)}
+  .notes{columns:1}
+  .stage{min-height:0;padding-block:calc(var(--bar) + 40px) 56px}
+  .hero .wrap{min-height:88svh}
+  .field{bottom:48%}
+  .panel{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){.bub{animation:none}}
+/* Solution slide 4 diagram */
+.modes{display:block;padding:0}
+.modes svg{width:100%;height:100%;display:block}
+.modes text{font:400 13px var(--sans);fill:var(--ink)}
+.modes .tagpill rect{fill:#8a8672}
+.modes .tagpill text{fill:#fff;font-size:11px;text-anchor:middle}
+.modes .ln{fill:none;stroke:var(--grey);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0}
+.modes .dash{stroke-dasharray:.02 .02}
+.modes .dot{fill:var(--ink)}
+.modes .nx{fill:var(--ink)}
+.modes .nx.open{fill:none;stroke:var(--ink);stroke-dasharray:2 2}
+.modes .soft{fill:var(--grey)}
+.js.pin .modes .ln:not(.dash){stroke-dashoffset:1;transition:stroke-dashoffset .9s ease}
+.js.pin .modes .dash{opacity:0;transition:opacity .6s ease}
+.js.pin .modes .lb,.js.pin .modes .tagpill,.js.pin .modes .nx{opacity:0;transition:opacity .5s ease}
+.js.pin .frame.on .modes .ln:not(.dash){stroke-dashoffset:0}
+.js.pin .frame.on .modes .dash,.js.pin .frame.on .modes .lb,.js.pin .frame.on .modes .tagpill,.js.pin .frame.on .modes .nx{opacity:1}
+.js.pin .frame.on .modes .d1{transition-delay:.5s}
+.js.pin .frame.on .modes .d2{transition-delay:1.3s}
+@media (prefers-reduced-motion:reduce){.modes *{transition:none!important}}
+/* reading text: Source Serif's display optical size and slight tightening, as on her own site (kept last: the font shorthands above would reset it) */
+.bigtext p,.hmw p.q{font-variation-settings:"opsz" 60;letter-spacing:-.01em}
+
+/* ===== one type and width system across sections (consistency pass, 2026-11-25) =====
+   body text: one size, one line height, one reading width; step headings (Problem points, Solution steps): one size;
+   section statements and the Problem's closing line: one size. On small screens everything spans its column. */
+:root{--body:clamp(17px,1.3vw,19px);--measure:46ch;--step:clamp(26px,2.8vw,40px)}
+.vA .txt p,.frame .support,.list1 .item p{font:400 var(--body)/1.55 var(--serif);max-width:var(--measure)}
+.vA h3,.frame h3{font:500 var(--step)/1.08 var(--sans);letter-spacing:-.025em}
+.vA .final{font-size:clamp(38px,5.2vw,76px);max-width:14ch}
+/* small text stays readable */
+.specs dt{font-size:max(12px,calc(.9*var(--hv)))}
+.specs dd{font-size:max(15px,calc(1.25*var(--hv)))}
+.media{font-size:max(16px,calc(1.39*var(--hv)))}
+/* nav: a little larger on mid-size windows; on phones it spans the screen */
+@media (max-width:980px){ .top nav a{font-size:16px} }
+@media (max-width:560px){ .top .wrap{padding-inline:max(16px,env(safe-area-inset-left,0px))} .top .wrap{padding-left:calc(max(16px,calc(1.88*min(1vw,16px))) + 34px)} .top nav{width:100%;justify-content:space-between;gap:0} .top nav a,.top nav a:nth-child(n){font-size:15px} }
+@media (max-width:820px){
+  .vA .txt p,.frame .support,.list1 .item p,.support,.hero .support,.notes .note,.statement,.vA .final{max-width:none}
+}
+
+/* fade-ins on scroll: pieces outside the pinned sections fade up on every screen (.rv); pieces inside them do the same
+   only when sections don't pin (.rvnp: phones, short windows), since pinning already brings them in one by one */
+html.js.pin .rvp,.js .rv,html.js:not(.pin) .rvnp{transition:opacity .7s ease var(--rd,0s),transform .7s ease var(--rd,0s)}
+html.js.pin .rvp:not(.seen),.js .rv:not(.seen),html.js:not(.pin) .rvnp:not(.seen){opacity:0;transform:translateY(18px)}
+@media (prefers-reduced-motion:reduce){ html.js.pin .rvp:not(.seen),.js .rv:not(.seen),html.js:not(.pin) .rvnp:not(.seen){transform:none} }
+
+/* phones: the drawings fade into the page below them, so text scrolling up dissolves instead of meeting a hard line */
+@media (max-width:820px){
+  html:not(.pin) #solution .solviz::after,html:not(.pin) #problem .pviz::after{content:"";position:absolute;left:0;right:0;top:100%;height:44px;background:linear-gradient(var(--paper),color-mix(in srgb,var(--paper) 0%,transparent));pointer-events:none}
+}
+</style>
+
+<header class="top">
+  <span class="progress" id="progress"></span>
+  <a class="back" href="../" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <div class="wrap pad">
+    <nav id="nav">
+      <a href="#problem">Problem</a>
+      <a href="#opportunity">Opportunity</a>
+      <a href="#solution">Solution</a>
+      <a href="#risks">Risks</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" data-name="Overview">
+  <video class="hero-video" src="assets/case-study/header-taste-sphere-16s-float.mp4?v=2" poster="assets/case-study/header-taste-sphere-16s-float-first.jpg?v=2" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <div class="field" aria-hidden="true" hidden>
+    <div class="bub p2" style="left:62%;top:40%;width:max(120px,13vw);height:max(120px,13vw);--bl:.8px"></div>
+    <div class="bub p1" style="left:42%;top:24%;width:max(70px,7vw);height:max(70px,7vw);animation-delay:-3s"></div>
+    <div class="bub p3" style="left:76%;top:16%;width:max(34px,3.2vw);height:max(34px,3.2vw);animation-delay:-6s"></div>
+    <div class="bub p4" style="left:82%;top:58%;width:max(54px,5.4vw);height:max(54px,5.4vw);animation-delay:-2s"></div>
+    <div class="bub p5" style="left:92%;top:34%;width:max(24px,2.4vw);height:max(24px,2.4vw);--bl:3px;animation-delay:-8s"></div>
+    <div class="bub p6" style="left:24%;top:30%;width:max(36px,3.4vw);height:max(36px,3.4vw);--bl:4px;animation-delay:-5s"></div>
+    <div class="bub p5" style="left:10%;top:14%;width:max(18px,1.6vw);height:max(18px,1.6vw);--bl:5px;animation-delay:-9s"></div>
+    <div class="bub p3" style="left:54%;top:62%;width:max(20px,1.8vw);height:max(20px,1.8vw);--bl:4px;animation-delay:-4s"></div>
+  </div>
+</section>
+
+<main>
+  <section class="hist" id="history" data-name="History">
+    <div class="stage pad"><div class="wrap">
+      <div class="opener">
+        <dl class="specs">
+          <div><dt>Project</dt><dd>Curio</dd></div>
+          <div><dt>Type</dt><dd>Concept case study</dd></div>
+          <div><dt>Focus</dt><dd>Research, UX and product strategy</dd></div>
+        </dl>
+        <div class="headline"></div>
+        <p class="media">Discovery, Algorithms, Taste, AI</p>
+      </div>
+      <div class="bigtext">
+        <p><span class="w">For</span> <span class="w">most</span> <span class="w">of</span> <span class="w">history,</span> <span class="w">media</span> <span class="w">discovery</span> <span class="w">had</span> <span class="w">a</span> <span class="w">person</span> <span class="w">behind</span> <span class="w">it.</span> <span class="w">You</span> <span class="w">found</span> <span class="w">what</span> <span class="w">was</span> <span class="w">nearby,</span> <span class="w">then</span> <span class="w">what</span> <span class="w">travelled</span> <span class="w">to</span> <span class="w">you</span> <span class="w">through</span> <span class="w">traders</span> <span class="w">and</span> <span class="w">print.</span> <span class="w">Someone</span> <span class="w">was</span> <span class="w">always</span> <span class="w">handing</span> <span class="w">it</span> <span class="w">to</span> <span class="w">you:</span> <span class="w">a</span> <span class="w">record</span> <span class="w">shop</span> <span class="w">owner,</span> <span class="w">a</span> <span class="w">friend</span> <span class="w">lending</span> <span class="w">a</span> <span class="w">book.</span> <span class="w">The</span> <span class="w">early</span> <span class="w">internet</span> <span class="w">widened</span> <span class="w">the</span> <span class="w">net</span> <span class="w">but</span> <span class="w">kept</span> <span class="w">the</span> <span class="w">hand:</span> <span class="w">a</span> <span class="w">stranger</span> <span class="w">on</span> <span class="w">a</span> <span class="w">forum,</span> <span class="w">a</span> <span class="w">blogger</span> <span class="w">whose</span> <span class="w">taste</span> <span class="w">you</span> <span class="w">trusted.<sup class="fn" id="r1"><a href="#n1">1</a></sup></span> <span class="w">Then</span> <span class="w">streaming</span> <span class="w">arrived,</span> <span class="w">and</span> <span class="w">the</span> <span class="w">hand</span> <span class="w">disappeared</span> <span class="w">behind</span> <span class="w">the</span> <span class="w">algorithm.</span> <span class="qhl"><span class="w">Was</span> <span class="w">what</span> <span class="w">replaced</span> <span class="w">it</span> <span class="w">better?</span></span></p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene pinned vA" id="problem" data-name="Problem" data-mode="title" data-outro=".92">
+    <div class="stage">
+      <div class="pts pad"><div class="wrap grid">
+        <div>
+          <p class="crumb">Discovery's current state</p>
+          <div class="swap2 txt">
+            <div data-k="0"><h3><span class="n">01</span>It is run by algorithms that are a black box</h3><p>A virtually endless catalogue of media is interpreted by algorithms that the platforms own, which have taken the place of blogs, shops, and people who used to guide our taste.<sup class="fn" id="r2"><a href="#n2">2</a></sup></p></div>
+            <div data-k="1"><h3><span class="n">02</span>The algorithm homogenizes recommendations</h3><p>These systems have a popularity bias: mainstream titles have more data and stronger connections, so they outrank niche ones, even for users seeking niche recommendations. Then, a degenerate feedback loop compounds this: the models learn from how users respond to past recommendations, so each cycle reinforces what is already well-known.<sup class="fn" id="r3"><a href="#n3">3</a></sup></p></div>
+            <div data-k="2"><h3><span class="n">03</span>AI joins the loop</h3><p>With machine learning being relied on more exclusively, and human art becoming less discernible, there is potential for slop recommending slop.<sup class="fn" id="r4"><a href="#n4">4</a></sup></p></div>
+            <div data-k="3"><h2 class="final">Discovery is getting narrower</h2></div>
+          </div>
+          <div class="bar4"><i data-k="0"></i><i data-k="1"></i><i data-k="2"></i><i data-k="3"></i></div>
+        </div>
+        <div class="img pviz"><svg id="problem-viz" viewBox="0 0 400 300" role="img" aria-label="Films flow into a black box; what comes out is the same few films in black and white; they go round a loop getting blurrier; then they soften into blobs in a narrowing funnel"></svg></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="scene pinned" id="opportunity" data-name="Opportunity" data-blurout>
+    <div class="stage pad"><div class="wrap split">
+      <div>
+        <h2 class="statement">Nobody owns taste yet</h2>
+        <p class="support">A product that brings your taste together across media could own it.</p>
+        <div class="meter"><i></i></div>
+      </div>
+      <div class="list1">
+        <div class="item step"><h3>People already log their taste</h3><p>Letterboxd has doubled its membership since 2024, to 35 million users,<sup class="fn" id="r5"><a href="#n5">5</a></sup> and it is reportedly up for sale for over $300M, with the New York Times, A24, Sony and Netflix among the bidders. Goodreads has over 150 million users. Each platform only covers one media type, and everything is logged manually.<sup class="fn" id="r6"><a href="#n6">6</a></sup></p></div>
+        <div class="item step"><h3>And they're frustrated with the algorithm</h3><p>Users are continually upset over the platforms' restrictive discovery capabilities, and they have been <a href="https://vitalik.eth.limo/general/2026/10/31/digital_minimalism.html" target="_blank" rel="noopener">finding</a> <a href="https://x.com/karpathy/status/2116957135661945283" target="_blank" rel="noopener">various</a> <a href="https://imbue.com/blog/bouncer" target="_blank" rel="noopener">ways</a> to circumvent the algorithm.</p></div>
+        <div class="item step"><h3>Taste needs exercise</h3><p>Taste is becoming a nurtured skill. And as our mental capacities become further outsourced to AI, there will be growing demand for means to develop taste.<sup class="fn" id="r7"><a href="#n7">7</a></sup></p></div>
+        <div class="item step"><h3>Human-made is becoming a selling point</h3><p>As AI-created media becomes harder to discern, labels for human-made work are becoming more popular,<sup class="fn" id="r8"><a href="#n8">8</a></sup> and consumers are starting to look for them. This trend should be championed within discovery algorithms.</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="hmw" id="hmw" data-name="How might we">
+    <div class="stage pad"><div class="wrap">
+      <p class="q">How might we help people discover media that stretches their taste, with an algorithm they can see and control?</p>
+    </div></div>
+  </section>
+
+  <section class="scene pinned" id="solution" data-name="Solution" data-mode="swap">
+    <div class="stage pad"><div class="wrap split">
+      <div>
+        <div class="swap" id="sol-text">
+          <div class="frame step">
+            <h3>Everything you consume, in one place</h3>
+            <p class="support">Curio is integrated with your media apps (video streaming platforms, music, digital book library, etc.) and your feed is automatically populated.</p>
+          </div>
+          <div class="frame step">
+            <h3>The user can decide discovery's reach</h3>
+            <p class="support">Have you had a long day and want a movie that you are certain to like? A dial can be tuned to find a comfort pick. If you are feeling experimental and want to challenge your taste, tune to exploratory.<sup class="fn" id="r9"><a href="#n9">9</a></sup> The reach of your discovery is not dictated by profits or a hidden algorithm.<sup class="fn" id="r10"><a href="#n10">10</a></sup></p>
+          </div>
+          <div class="frame step">
+            <h3>The dial also helps the algorithm</h3>
+            <p class="support">New and niche titles get buried partly because there's no data on them yet, known as the cold-start problem. Users who dial up have opted into the unknown, so the system can try those titles on them and learn from the response.</p>
+          </div>
+          <div class="frame step">
+            <h3>Verification is baked in</h3>
+            <p class="support">Both the media and the discovery algorithm are verified on-chain. This ensures that the user knows if the media is human-made, and further, that the discovery algorithm hasn't been manipulated behind a black box.</p>
+          </div>
+          <div class="frame step">
+            <h3>Verification is baked in</h3>
+            <p class="support">If AI recommendations are sought, turn on the toggle.<sup class="fn" id="r11"><a href="#n11">11</a></sup></p>
+          </div>
+          <div class="frame step">
+            <h3>Grows with the times, by design</h3>
+            <p class="support">Today's taste platforms are split by medium, one for books, one for film, one for music, and none are built for what comes next. Curio brings them together, and is built to adapt quickly to whatever technology arrives.<sup class="fn" id="r12"><a href="#n12">12</a></sup></p>
+          </div>
+        </div>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="solviz" id="sol-viz"></div>
+    </div></div>
+  </section>
+
+  <section class="scene pinned" id="risks" data-name="Risks">
+    <div class="stage pad"><div class="wrap split">
+      <div>
+        <h2 class="statement">Risks and open questions</h2>
+        <div class="meter"><i></i></div>
+      </div>
+      <div class="list1">
+        <div class="item step"><h3>Data access</h3><p>Auto-sync depends on platform APIs, and most major ones are closed or restricted, with terms that can change at any time. Existing platforms like Letterboxd and Goodreads are still used without auto-logging, so it isn't fatal, but it is a blocker.</p></div>
+        <div class="item step"><h3>Building a user base</h3><p>Some Goodreads alternatives grew by letting people import their exported data. Even so, users are the biggest immediate hurdle.</p></div>
+        <div class="item step"><h3>Business model</h3><p>As an ethics-first project, Curio has no obvious revenue stream like Goodreads' Amazon links. The bet is long term: own the taste graph and the business of curation, then be positioned to move quickly into whatever future platforms appear. The company's adaptability is by design.</p></div>
+        <div class="item step"><h3>Blockchain fatigue</h3><p>Most Web3 startups of the early 2020s failed because average users don't care who owns their data. However, younger generations have shown more demand for intentional tech.<sup class="fn" id="r13"><a href="#n13">13</a></sup> This is a bet that there will be a growing consciousness of values-aligned technology.</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="closing" data-name="Closing">
+    <div class="closing-visual"><img src="assets/case-study/closing-vr-film.jpg?v=1" alt="A person in a white VR headset among floating glass spheres, each holding a film still, the largest one Truman climbing the stairs at the end of The Truman Show"></div>
+  </section>
+
+  <div class="pad"><div class="wrap notes">
+    <div class="note" id="n1"><a class="num" href="#r1">1</a>For example, Blalock’s Indie Rock Playlist (BIRP) was a music newsletter that began in 2009 and delivered approximately 100 curated selections per month to its email subscribers. What.cd, an exclusive music repository, maintained out-of-print and rare records, allowing members to browse the database manually.</div>
+    <div class="note" id="n2"><a class="num" href="#r2">2</a>While not inherently bad (Spotify and Netflix are great products!), this mode of discovery is uniquely subject to market effects. In 2023, Spotify’s cost-cutting efforts led to layoffs that included engineers who built the recommendation engine. Effects were <a href="https://news.ycombinator.com/item?id=25519637" target="_blank" rel="noopener">felt</a> <a href="https://www.reddit.com/r/spotify/comments/1fs409q/radios_were_great_now_they_suck/" target="_blank" rel="noopener">among</a> <a href="https://www.reddit.com/r/truespotify/comments/1cwutue/song_radio_update_ruins_what_made_spotify_great/" target="_blank" rel="noopener">users</a>, and also criticized by notable discovery mapmaker Glenn McDonald himself. (<a href="https://www.businessinsider.com/spotify-playlists-music-discovery-release-radar-layoffs-cost-cutting-2025-5" target="_blank" rel="noopener">Business Insider, May 2025</a>; <a href="https://archive.ph/20250502082211/https://www.businessinsider.com/spotify-playlists-music-discovery-release-radar-layoffs-cost-cutting-2025-5" target="_blank" rel="noopener">archived</a>)</div>
+    <div class="note" id="n3"><a class="num" href="#r3">3</a>Spotify has at times been an effective discovery tool, but in recent years listeners have noticed a trend toward homogenization — radio stations that always seem to end up playing the same songs. Spotify’s former editorial playlists head described “a tradeoff in favour of high metrics, long listening sessions, and music that’s just ‘good enough.’” To put it simply, diverse recommendations are bad for business. (<a href="https://www.businessinsider.com/spotify-playlists-music-discovery-release-radar-layoffs-cost-cutting-2025-5" target="_blank" rel="noopener">Business Insider, May 2025</a>; <a href="https://archive.ph/20250502082211/https://www.businessinsider.com/spotify-playlists-music-discovery-release-radar-layoffs-cost-cutting-2025-5" target="_blank" rel="noopener">archived</a>)</div>
+    <div class="note" id="n4"><a class="num" href="#r4">4</a><a href="https://www.pcmag.com/news/spotify-eyes-early-2027-release-for-ai-remix-tool" target="_blank" rel="noopener">PCMag</a> reported in October 2026 that Spotify was developing a feature that would allow listeners to remix songs with artificial intelligence. Given Spotify’s history of championing low-cost content as a means to minimize royalty payments, it would be no surprise if this allowed it to do the same.</div>
+    <div class="note" id="n5"><a class="num" href="#r5">5</a>On the Letterboxd generation. (<a href="https://en.wikipedia.org/wiki/Letterboxd#%22Letterboxd_generation%22" target="_blank" rel="noopener">Wikipedia</a>)</div>
+    <div class="note" id="n6"><a class="num" href="#r6">6</a>Last.fm used to log (scrobble) every track you played automatically.</div>
+    <div class="note" id="n7"><a class="num" href="#r7">7</a>Runway CEO Cristóbal Valenzuela: as AI takes on more work, “a lot of tools will become a way to exercise your creative muscle.” (<a href="https://x.com/c_valenzuelab/status/2114157820773879844" target="_blank" rel="noopener">X, October 2026</a>)</div>
+    <div class="note" id="n8"><a class="num" href="#r8">8</a>In publishing, the Authors Guild’s Human Authored label (2024) and Books by People’s Organic Literature certification (2025) let readers see that a book was written by a person, not generated by AI. (<a href="https://www.thestar.com.my/lifestyle/culture/2026/10/10/039human-authored039-book-labels-gain-ground-amid-ai-scandals" target="_blank" rel="noopener">The Star, October 2026</a>)</div>
+    <div class="note" id="n9"><a class="num" href="#r9">9</a>It’s a feature I’ve wanted for years, and Spotify added a version of this recently, but it’s only on running playlists. (<a href="assets/case-study/spotify-run-discovery-slider.png" target="_blank" rel="noopener">Screenshot</a>)</div>
+    <div class="note" id="n10"><a class="num" href="#r10">10</a>Liz Pelly’s <i>Mood Machine</i> (2025) details how Spotify fills mood playlists with cheaply licensed Perfect Fit Content to cut royalty costs.</div>
+    <div class="note" id="n11"><a class="num" href="#r11">11</a>Not anti-AI: it may one day exceed human recommendations; it is knowing what is what and having the option to choose.</div>
+    <div class="note" id="n12"><a class="num" href="#r12">12</a>Chris Dixon’s a16z Frontier post: no one knows what the next generation of products will look like, and the defining companies of past waves were rarely the ones people predicted. The ones positioned to adapt win. (<a href="https://a16zfrontier.com/posts/article/a16z-frontier" target="_blank" rel="noopener">a16z Frontier, October 2026</a>)</div>
+    <div class="note" id="n13"><a class="num" href="#r13">13</a>Flip phones and dumbphones have found a new audience among younger buyers. (<a href="https://www.theguardian.com/society/2024/apr/27/the-boring-phone-stressed-out-gen-z-ditch-smartphones-for-dumbphones" target="_blank" rel="noopener">The Guardian, April 2024</a>)</div>
+    <p class="colophon">Coded by me. Designed in Figma, with the header video made in Cascade.</p>
+  </div></div>
+</main>
+
+<script src="assets/case-study/problem-viz.js"></script>
+<script>window.problemDraw=window.ProblemViz(document.getElementById('problem-viz'));</script>
+<script src="assets/case-study/solution-viz.js"></script>
+<script>window.solDraw=window.SolutionViz(document.getElementById('sol-viz'));</script>
+<script>
+(function(){
+  const root=document.documentElement;
+  root.classList.add('js');
+  const scenes=[...document.querySelectorAll('.scene.pinned')];
+  const named=[...document.querySelectorAll('[data-name]')];
+  const navLinks=[...document.querySelectorAll('#nav a')];
+  const now=document.getElementById('now'), bar=document.getElementById('progress');
+  const mq=matchMedia('(min-width:821px) and (min-height:600px) and (prefers-reduced-motion:no-preference)');
+  const STEP_VH=55; // scroll distance per piece
+
+  function setup(){
+    const on=mq.matches;
+    root.classList.toggle('pin',on);
+    scenes.forEach(s=>{
+      const swap=s.querySelectorAll('#sol-text .frame').length;
+      const n=s.dataset.mode==='fade'?2:s.dataset.mode==='words'?4:s.dataset.mode==='title'?2+s.querySelectorAll('.bar4 i').length:(swap||s.querySelectorAll('.step').length+1+(s.hasAttribute('data-blurout')?1:0)); // title: 2 beats for the headline + 4 points; others: +1 beat where only the left side shows
+      s.style.height=on?`calc(100svh + ${n*STEP_VH}vh)`:'';
+    });
+    if(!on&&window.problemDraw) window.problemDraw(0);
+    if(!on&&window.solDraw) window.solDraw(0.75); // not pinned: the Solution drawing shows its first step, settled // not pinned (phones, reduced motion): the Problem visual shows its first picture, above 01
+    update();
+  }
+
+  function update(){
+    const y=scrollY, vh=innerHeight;
+    if(root.classList.contains('pin')){
+      scenes.forEach(s=>{
+        const range=s.offsetHeight-vh;
+        const p=range>0?Math.min(1,Math.max(0,(y-s.offsetTop)/range)):1;
+        const meter=s.querySelector('.meter i'); if(meter) meter.style.width=(p*100)+'%';
+        if(s.dataset.mode==='words'){
+          const ws=s.querySelectorAll('.w'), lit=Math.round(Math.min(1,p/0.85)*ws.length);
+          ws.forEach((w,i)=>w.classList.toggle('lit',i<lit));
+          const hl=s.querySelector('.qhl'); if(hl) hl.classList.toggle('lit',lit>=ws.length);
+          const firstQ=[...ws].indexOf(s.querySelector('.qhl .w')); s.querySelector('.bigtext').classList.toggle('lit-q',firstQ>=0&&lit>firstQ);
+        }else if(s.dataset.mode==='title'){
+          const out=+s.dataset.outro, c=v=>Math.min(1,Math.max(0,v)), N=s.querySelectorAll('.bar4 i').length;
+          const k=Math.min(N-1,Math.floor(c(p/out)*N*0.999)); // the closing line is step N of N, with its own image
+          s.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',+el.dataset.k===k));
+          // the Problem visual: each point's picture holds while its text is up and changes around the swap; with 04 the spiral plays from just before its text arrives
+          if(s.id==='problem'&&window.problemDraw){ const ts=c(p/out)*N; const sm=(a,b,x)=>{const q=c((x-a)/(b-a));return q*q*(3-2*q);}; window.problemDraw(ts<2.7?sm(0.7,1.3,ts)+sm(1.7,2.3,ts):Math.min(4,2.4+(ts-2.7)), sm(0.02,0.55,ts)); } // the first picture builds in over the start of 01
+        }else if(s.dataset.mode==='swap'){
+          const frames=s.querySelectorAll('.swap'), dots=s.querySelectorAll('.dots i');
+          const n=frames[0].children.length, k=Math.min(n-1,Math.floor(p*n*0.999));
+          frames.forEach(f=>[...f.children].forEach((c,i)=>c.classList.toggle('on',i===k)));
+          dots.forEach((d,i)=>d.classList.toggle('on',i===k));
+          if(s.id==='solution'&&window.solDraw) window.solDraw(p*n*0.9999); // the Solution drawing follows the scroll through its six steps
+        }else{
+          const steps=[...s.querySelectorAll('.step')], n=steps.length, bo=s.hasAttribute('data-blurout'), pp=bo?Math.min(1,p/0.8):p;
+          // the left side shows alone first; then each piece arrives in turn; all are in before the section moves on
+          steps.forEach((st,i)=>st.classList.toggle('in',pp>=((i+1)/(n+1))*0.92));
+          if(bo){ // last stretch: everything goes out of focus and fades (transition F)
+            const b=Math.min(1,Math.max(0,(p-0.82)/0.16)), stg=s.querySelector('.stage');
+            stg.style.filter=b?`blur(${(b*14).toFixed(1)}px)`:''; stg.style.opacity=(1-b).toFixed(3);
+          }
+        }
+      });
+    }
+    if(root.classList.contains('pin')){
+      const opp=document.getElementById('opportunity'), sol=document.getElementById('solution'), hq=document.querySelector('.hmw .wrap');
+      if(opp&&sol&&hq){
+        const pO=Math.min(1,Math.max(0,(y-opp.offsetTop)/(opp.offsetHeight-vh)));
+        const a=Math.min(1,Math.max(0,(pO-0.86)/0.14)), hTop=document.getElementById('hmw').getBoundingClientRect().top;
+        hq.style.opacity=a.toFixed(3);
+        hq.style.filter=a<1?`blur(${((1-a)*14).toFixed(1)}px)`:'';
+        // held in the centre until its own section reaches the top, then it scrolls away normally
+        hq.style.transform=hTop<0?`translateY(${hTop.toFixed(1)}px)`:'';
+      }
+    }
+    // Problem: the heading and its first point fade up with the scroll as the section rises, fully in just before it pins (phones use the .rvnp pieces instead)
+    const pt=document.querySelector('#problem .pts .grid > div:first-child');
+    if(pt){ const pinned=root.classList.contains('pin'), top=document.getElementById('problem').getBoundingClientRect().top;
+      const a=Math.min(1,Math.max(0,(vh*0.4-top)/(vh*0.36)));
+      pt.style.opacity=pinned?a.toFixed(3):''; pt.style.transform=pinned&&a<1?`translateY(${((1-a)*24).toFixed(1)}px)`:''; }
+    // History: the glow behind "Was what replaced it better?" fades in to 50% as the question rises into the lower part of the screen
+    if(root.classList.contains('pin')){
+      const q=document.querySelector('.qhl'), bt=document.querySelector('.bigtext');
+      if(q&&bt){ const t=q.getBoundingClientRect().top; bt.style.setProperty('--qo',(0.5*Math.min(1,Math.max(0,(vh*0.95-t)/(vh*0.25)))).toFixed(3)); }
+    }
+    // current section name + nav
+    let cur=named[0];
+    named.forEach(el=>{ if(el.getBoundingClientRect().top<=vh*0.4) cur=el; });
+    if(now) now.textContent=cur.dataset.name;
+    navLinks.forEach(a=>{ const t=document.querySelector(a.getAttribute('href')); a.classList.toggle('on',!!t&&t.dataset.name===cur.dataset.name); });
+    const max=document.documentElement.scrollHeight-vh; bar.style.width=(max>0?y/max*100:0)+'%';
+  }
+
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',setup);
+  mq.addEventListener?mq.addEventListener('change',setup):mq.addListener(setup);
+  // not pinned (phones, short windows, reduced motion): the Problem and Solution drawings stay in view and follow the step
+  // nearest the reading line, just under the drawing (whole steps only with reduced motion)
+  const follow=(items,viz)=>{ const vr=viz.getBoundingClientRect(), beside=vr.left>items[0].getBoundingClientRect().right; // drawing beside the text (wide, short windows) or above it (phones)
+    const line=beside?innerHeight*0.6:Math.min(innerHeight*0.85, Math.max(vr.bottom, innerHeight*0.35)+innerHeight*0.25); let ts=0; // never below the screen, or a step would count as read before it's seen
+    // a step runs from when its text reaches the line until the next step's text does (the last one over a third of a screen)
+    const tops=items.map(f=>f.getBoundingClientRect().top);
+    tops.forEach((top,i)=>{ if(top<line){ const span=i<tops.length-1?tops[i+1]-top:innerHeight*0.3; ts=i+Math.min(0.999,Math.max(0,(line-top)/Math.max(1,span))); } });
+    return matchMedia('(prefers-reduced-motion:reduce)').matches?Math.floor(ts)+0.999:ts; };
+  const sm=(a,b,x)=>{ const q=Math.min(1,Math.max(0,(x-a)/(b-a))); return q*q*(3-2*q); };
+  const stepFollow=()=>{ if(root.classList.contains('pin')) return;
+    if(window.solDraw){ const fr=[...document.querySelectorAll('#sol-text .frame')]; if(fr.length) window.solDraw(follow(fr,document.getElementById('sol-viz'))); }
+    if(window.problemDraw){ const pts=[...document.querySelectorAll('#problem .swap2 > [data-k]')], viz=document.querySelector('#problem .pviz');
+      if(pts.length&&viz){ const ts=follow(pts,viz); // same mapping as the pinned version: pictures change around each point, the spiral plays with 04
+        // the first picture builds in as the drawing scrolls up into view, as it does at the start of the pinned version
+        const vr=viz.getBoundingClientRect(), seen=(innerHeight-vr.bottom)/(innerHeight*0.4); // 0 once the whole drawing is on screen, 1 after scrolling 40% of a screen more
+        const build=matchMedia('(prefers-reduced-motion:reduce)').matches?1:sm(0,1,seen);
+        window.problemDraw(ts<2.7?sm(0.7,1.3,ts)+sm(1.7,2.3,ts):Math.min(4,2.4+(ts-2.7)), build); } } };
+  addEventListener('scroll',stepFollow,{passive:true}); addEventListener('resize',stepFollow); setTimeout(stepFollow,0);
+  setup();
+})();
+</script>
+
+<script>
+/* Footnote jumps, both ways: a number in the text goes down to its note, a note's number goes back to where it is cited
+   (the exact spot in a pinned section). Whatever it lands on gets a quick highlight that fades. */
+(function(){
+  const after=(cb)=>{ let done=false; const go=()=>{ if(done) return; done=true; cb(); };
+    if('onscrollend' in window){ addEventListener('scrollend',go,{once:true}); setTimeout(go,1400); } else setTimeout(go,700); };
+  // if a smooth scroll stopped short (a background tab, a stray wheel), finish the jump at once
+  const settle=el=>{ const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) el.scrollIntoView({block:'center'}); };
+  // highlight a range of words (not boxes, not the numbers), hold it, then let it fade
+  let hlTimer;
+  const mark=range=>{ if(!range||!window.CSS||!CSS.highlights||!window.Highlight) return;
+    const root=document.documentElement; clearTimeout(hlTimer);
+    CSS.highlights.set('fn',new Highlight(range)); root.classList.add('fn-hl-on');
+    hlTimer=setTimeout(()=>{ root.classList.remove('fn-hl-on'); hlTimer=setTimeout(()=>CSS.highlights.delete('fn'),700); },1300); };
+  // a note: everything after its number
+  const noteText=note=>{ const r=document.createRange(); r.setStartAfter(note.querySelector('a.num')); r.setEnd(note,note.childNodes.length); return r; };
+  // a citation: the sentence (or clause) the mark ends, back to the previous sentence end or the previous mark
+  const citeText=sup=>{ const block=sup.closest('p,h3,li')||sup.parentElement;
+    const tw=document.createTreeWalker(block,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('sup.fn')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[]; let n; while((n=tw.nextNode())){ if(sup.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING) break; nodes.push(n); }
+    if(!nodes.length) return null;
+    const r=document.createRange(); r.setEnd(nodes[nodes.length-1],nodes[nodes.length-1].length); r.setStart(nodes[0],0);
+    // join the text (History splits it word by word), then find where the sentence starts: after the last sentence end
+    // before the mark, or after an earlier mark in the same block
+    const offs=[]; let all='';
+    nodes.forEach((nd,k)=>{ const prevSup=nd.previousSibling&&nd.previousSibling.nodeType===1&&nd.previousSibling.matches('sup.fn'); if(prevSup) all=all.replace(/[^]*$/,m=>m)+'\u0000'; offs.push(all.length); all+=nd.data; });
+    const body=all.replace(/[\s.,;:!?”"’)]+$/,'');
+    const m=body.match(/[^]*(?:[.!?][”"’)]?\s+|\u0000[\s,;:]*)/);
+    let at=m?m[0].length:0;
+    // map the joined position back to a text node
+    for(let k=nodes.length-1;k>=0;k--){ if(offs[k]<=at){ r.setStart(nodes[k],Math.min(at-offs[k],nodes[k].length)); break; } }
+    return r; };
+  document.addEventListener('click',e=>{
+    const up=e.target.closest('sup.fn a'), down=e.target.closest('.notes a.num');
+    if(up){
+      const note=document.querySelector(up.getAttribute('href')); if(!note) return;
+      e.preventDefault();
+      note.scrollIntoView({behavior:'smooth',block:'center'});
+      history.replaceState(null,'',up.getAttribute('href'));
+      after(()=>{ settle(note); mark(noteText(note)); });
+      return;
+    }
+    if(!down) return;
+    const href=down.getAttribute('href'), ref=document.querySelector(href); if(!ref) return;
+    e.preventDefault();
+    const host=ref.closest('p,h3,li,.item')||ref;
+    const s=ref.closest('.scene.pinned');
+    if(s&&document.documentElement.classList.contains('pin')){
+      const range=s.offsetHeight-innerHeight; let p=0;
+      if(s.dataset.mode==='words'){ p=0.8; }
+      else if(s.dataset.mode==='title'){ const out=+s.dataset.outro, k=+(ref.closest('[data-k]')?.dataset.k||0); p=(k+.5)/s.querySelectorAll('.bar4 i').length*out; }
+      else if(s.dataset.mode==='swap'){ const fr=[...s.querySelectorAll('#sol-text .frame')], i=fr.indexOf(ref.closest('.frame')); p=(Math.max(0,i)+.5)/fr.length; }
+      else { const st=[...s.querySelectorAll('.step')], i=st.indexOf(ref.closest('.step')); p=Math.min(1,((Math.max(0,i)+1)/(st.length+1))*0.92+0.06); }
+      scrollTo({top:s.offsetTop+p*range,behavior:'smooth'});
+    } else {
+      host.scrollIntoView({behavior:'smooth',block:'center'});
+      after(()=>{ settle(host); mark(citeText(ref)); }); history.replaceState(null,'',href); return;
+    }
+    history.replaceState(null,'',href);
+    after(()=>mark(citeText(ref)));
+  });
+})();
+</script>
+
+<script>
+/* One glow per line of the question, placed exactly behind that line's words (so a wrapped question never lights up the text around it). */
+(function(){
+  const q=document.querySelector('.qhl'); if(!q) return;
+  const box=q.closest('.bigtext'); let glows=[];
+  function place(){
+    const words=[...q.querySelectorAll('.w')];
+    // group the question's words by line, using their own boxes (ignores the rise animation's offset)
+    const lines=[];
+    words.forEach(w=>{
+      const r=w.getBoundingClientRect(), y=r.top-(parseFloat(getComputedStyle(w).transform.split(',')[5])||0);
+      let L=lines.find(l=>Math.abs(l.y-y)<r.height*0.5);
+      if(!L){ L={y,left:r.left,right:r.right,h:r.height}; lines.push(L); }
+      L.left=Math.min(L.left,r.left); L.right=Math.max(L.right,r.right);
+    });
+    while(glows.length<lines.length){ const g=document.createElement('span'); g.className='qglow'; g.setAttribute('aria-hidden','true'); box.prepend(g); glows.push(g); }
+    while(glows.length>lines.length){ glows.pop().remove(); }
+    const b=box.getBoundingClientRect(), fs=parseFloat(getComputedStyle(q).fontSize), px=fs*0.8, py=fs*0.6;
+    lines.forEach((L,i)=>{ const g=glows[i];
+      g.style.left=(L.left-b.left-px)+'px'; g.style.top=(L.y-b.top-py)+'px';
+      g.style.width=(L.right-L.left+px*2)+'px'; g.style.height=(L.h+py*2)+'px'; });
+  }
+  window.__placeGlow=place;
+  addEventListener('resize',place); addEventListener('scroll',place,{passive:true});
+  document.fonts&&document.fonts.ready.then(place); place();
+})();
+</script>
+
+
+<script>
+/* scroll fade-ins (see .rv / .rvnp in the styles); 'seen' rather than 'in', since the pinned sections use 'in' for their own steps */
+(function(){
+  const always=['#history .opener','#history .bigtext p','.notes .note','.notes .colophon','.closing-visual'];
+  const unpinned=['#problem .crumb','#problem .swap2 > *','#opportunity .statement','#opportunity .support','#opportunity .list1 .item',
+    '.hmw p.q','#solution .frame','#risks .statement','#risks .support','#risks .list1 .item'];
+  const els=[];
+  const tag=(sel,cls)=>document.querySelectorAll(sel).forEach(e=>{ e.classList.add(cls); els.push(e); });
+  always.forEach(s=>tag(s,'rv')); unpinned.forEach(s=>tag(s,'rvnp'));
+  // items that arrive together (footnotes, list items) follow each other by a beat
+  document.querySelectorAll('.notes .note,.list1 .item').forEach(e=>{ const i=[...e.parentElement.children].indexOf(e); e.style.setProperty('--rd',(i%3)*0.08+'s'); });
+  if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('seen')); return; }
+  const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('seen'); io.unobserve(en.target); } }),{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(e=>io.observe(e));
+})();
+</script>

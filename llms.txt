@@ -1,0 +1,28 @@
+# Rikki Kimacovich
+
+> Builder (product, dev, business). Based in Toronto. I invent things that solve problems today and look like they belong to tomorrow.
+
+Rikki Kimacovich is a builder based in Toronto. She studied art history at McGill.
+
+My background spans cryptocurrency, art and curation, and extensive product work. I spent more than four years at Kraken, one of the largest cryptocurrency exchanges in the world. I have built iOS apps from zero to one and have broad experience in web development.
+
+Most recently, I worked for 4+ years at Kraken, where I utilized AI within compliance systems for one of the largest digital exchanges in the world.
+
+My bread and butter is finding gaps and then inventing solutions and iterating quickly. This can mean digital products, physical products, internal systems, operations.
+
+Photo: https://rikkikimacovich.ca/assets/rikki-kimacovich.jpg
+
+## Selected work
+
+- [Curio](https://rikkikimacovich.ca/curio/): A concept for an application that addresses taste and curation
+- [Siplo](https://rikkikimacovich.ca/siplo/): A winery discovery app
+- [Bratus](https://rikkikimacovich.ca/bratus/): A home goods brand
+- [NodesArt](https://rikkikimacovich.ca/nodesart/): An online art platform and physical pop-up series
+- Internal tools: Coded tools to help enable the processing of legal requests (at Kraken)
+
+## Find me
+
+- [Website](https://rikkikimacovich.ca/)
+- [GitHub](https://github.com/rkimo)
+- [LinkedIn](https://www.linkedin.com/in/rikkikimo/)
+- [X](https://x.com/rikkikimo)
