@@ -131,14 +131,6 @@ a.project:hover b { text-decoration: underline; } /* only the project name under
 }
 .writing-preview .post-link { font-weight: normal; width: 48%; }
 
-/* recent thoughts (tweets): same layout as recent writing, each tweet cut to 3 lines */
-.thoughts .post-link div {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .back {
   font-size: 18px;
   font-variation-settings: "opsz" 18; /* her "Read the rest" uses Miller Text */

@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 rsync -a --delete --delete-excluded \
   --exclude '_*' --exclude '.*' --exclude '*.md' --exclude 'writing' \
-  --exclude 'dist' --exclude 'worker' --exclude 'node_modules' \
+  --exclude 'dist' --exclude 'node_modules' \
   --exclude 'wrangler.jsonc' --exclude 'deploy.sh' \
   ./ dist/
 npx -y wrangler deploy

@@ -2,20 +2,14 @@
 // deploy.sh copies the public files into dist/ first, leaving out notes, drafts and these setup files.
 {
   "name": "rikkikimacovich",
-  "main": "worker/index.js",
   "compatibility_date": "2026-11-29",
   "workers_dev": true,
+  // the site is plain files, served straight from dist/
   "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    // only the home page goes through the Worker (to fill in Recent thoughts); everything else is served as plain files
-    "run_worker_first": ["/"]
+    "directory": "./dist"
   },
-  "kv_namespaces": [
-    { "binding": "THOUGHTS", "id": "a7364c5463d24af685bccfbc27526202" }
-  ],
-  // check X for new tweets once a day (11:00 UTC = 6am Toronto)
-  "triggers": { "crons": ["0 11 * * *"] },
+  // no scheduled jobs (the empty list clears the old daily X check for Recent thoughts)
+  "triggers": { "crons": [] },
   "routes": [
     { "pattern": "rikkikimacovich.ca", "custom_domain": true },
     { "pattern": "www.rikkikimacovich.ca", "custom_domain": true }
