@@ -39,13 +39,42 @@ document.querySelectorAll('[data-note]').forEach(function (mark) {
     if (copy.tagName === 'VIDEO') copy.play();
     if (byKeyboard) btn.focus();
   }
-  targets.forEach(function (el) {
+  function bind(el) {
     el.classList.add('zoomable');
     el.setAttribute('tabindex', '0');
     el.setAttribute('role', 'button');
     if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', 'Enlarge' + (el.getAttribute('alt') ? ': ' + el.getAttribute('alt') : ''));
     el.addEventListener('click', function () { open(el, false); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el, true); } });
-  });
+  }
+  targets.forEach(bind);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  // Recordings: some browsers won't autoplay (in-app browsers like LinkedIn's, iPhone Low Power Mode) and show a play button
+  // instead. Then the recording is swapped for its animated image (data-anim), which plays anywhere. Recordings also pause
+  // while off screen, so phones aren't decoding video while scrolling.
+  var vids = document.querySelectorAll('.project-page video[autoplay]');
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      var v = en.target;
+      if (!v.isConnected) return io.unobserve(v);
+      if (en.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') toImage(v); }); }
+      else v.pause();
+    });
+  }, { rootMargin: '200px 0px' }) : null;
+  function toImage(v) {
+    if (!v.dataset.anim || !v.isConnected) return;
+    if (io) io.unobserve(v);
+    var img = document.createElement('img');
+    img.src = v.dataset.anim;
+    img.alt = v.dataset.alt || '';
+    ['width', 'height', 'class'].forEach(function (a) { if (v.hasAttribute(a)) img.setAttribute(a, v.getAttribute(a)); });
+    img.classList.remove('zoomable');
+    v.replaceWith(img);
+    if (v.classList.contains('zoomable')) bind(img);
+  }
+  vids.forEach(function (v) {
+    var p = v.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') toImage(v); });
+    if (io) io.observe(v);
+  });
 })();
