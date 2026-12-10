@@ -82,6 +82,15 @@ window.ProblemViz = function (svg) {
 
   const mode = 'bw', ver = 'F', endAs = 'blobs';
 
+  // Only touch the drawing when a value actually changes: every change to a filter, mask or gradient makes the browser
+  // redraw the filtered pictures, which is what dropped frames on phones. Values are compared as the strings written.
+  const memo = new WeakMap();
+  const put = (el, key, v, css) => { v = String(v); let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === v) return; m[key] = v; css ? (el.style[key] = v) : el.setAttribute(key, v); };
+  const attr = (el, k, v) => put(el, k, v, false), css = (el, k, v) => put(el, k, v, true);
+  const setHTML = (el, v) => { let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m.html === v) return; m.html = v; el.innerHTML = v; };
+  // a bubble that can't be seen is left out of drawing altogether (display:none), so its filters aren't run
+  const show = (e, o) => { o = +o; css(e.g, 'display', o > 0.001 ? '' : 'none'); css(e.g, 'opacity', o > 0.001 ? (+o).toFixed(3) : '0'); };
+
   /* ---- 04: five versions of "getting more narrow". Each gives every dot a place for n = 0 (as 04 arrives) to n = 1 (fully narrowed);
      scrolling through 04 plays n from 0 to 1. g = how grey and faint a dot is (left out of discovery). ---- */
   const RND = (() => { const r = rng(31); return Array.from({ length: 64 }, () => [r(), r(), r()]); })();
@@ -102,14 +111,14 @@ window.ProblemViz = function (svg) {
   function draw(t, intro = 1) { // t: 0 at 01, 1 at 02, 2 at 03, 3 as 04 arrives, 4 when 04 has fully narrowed
     const box0 = smooth(0, 0.35, intro), lines0 = smooth(0.45, 0.95, intro);
     if (t >= 2) { spiral(t); return; }
-    layers[2].innerHTML = LOOP0;
+    setHTML(layers[2], LOOP0);
     const V = VERSIONS[ver], n = ease(clamp(t - 3)), tt = Math.min(3, t);
     const i0 = Math.min(2, Math.floor(tt)), f = ease(tt - i0);
     // lines belong to where the nodes are: they go as soon as the nodes start to move, and come in as the nodes arrive
-    layers.forEach((l, i) => { l.style.opacity = ((tt <= i ? smooth(i - 0.2, i, tt) : 1 - smooth(i, i + 0.12, tt)) * (i === 0 ? lines0 : 1)).toFixed(3); });
-    feedEl.style.opacity = ((1 - smooth(1, 1.12, tt)) * lines0).toFixed(3); // the lines from the films on the left stay through 01 and 02
-    if (t > 2) layers[3].innerHTML = V.layer(n);
-    box.style.opacity = (1 - smooth(2.2, 2.8, t)) * box0; box.setAttribute('r', (30 * (0.7 + 0.3 * box0)).toFixed(2));
+    layers.forEach((l, i) => { css(l, 'opacity', ((tt <= i ? smooth(i - 0.2, i, tt) : 1 - smooth(i, i + 0.12, tt)) * (i === 0 ? lines0 : 1)).toFixed(3)); });
+    css(feedEl, 'opacity', ((1 - smooth(1, 1.12, tt)) * lines0).toFixed(3)); // the lines from the films on the left stay through 01 and 02
+    if (t > 2) setHTML(layers[3], V.layer(n));
+    css(box, 'opacity', ((1 - smooth(2.2, 2.8, t)) * box0).toFixed(3)); attr(box, 'r', (30 * (0.7 + 0.3 * box0)).toFixed(2));
     // the blurred stills soften into gradient blobs on the way into 04; optionally they firm up into dots as it narrows
     const toBlob = mode === 'stills' ? 0 : smooth(2.0, 2.95, t), toDot = mode === 'stills' || endAs === 'blobs' ? 0 : smooth(3.3, 3.9, t), loopW = clamp(1 - Math.abs(t - 2) * 1.4);
     items.forEach((it, i) => {
@@ -117,24 +126,26 @@ window.ProblemViz = function (svg) {
       const key = (k) => (k === 3 ? { x: q.x, y: q.y, r: q.r * big, a: 1 } : it.keys[k]);
       const a = key(i0), b = key(i0 + 1);
       const x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, r = a.r + (b.r - a.r) * f;
-      e.g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(r / 10).toFixed(3)})`);
       const inA = i < 9 ? smooth(0.15 + i * 0.06, 0.4 + i * 0.06, intro) : i === 9 ? smooth(0.8, 1, intro) : 1; // the films come in one by one, then the one in your feed
-      e.g.style.opacity = (a.a + (b.a - a.a) * f) * (1 - 0.72 * q.g * smooth(2.6, 3, t)) * (1 - (q.o ?? 0)) * inA;
+      const op = (a.a + (b.a - a.a) * f) * (1 - 0.72 * q.g * smooth(2.6, 3, t)) * (1 - (q.o ?? 0)) * inA;
+      show(e, op); if (op <= 0.001) return; // out of sight: nothing else to update
+      attr(e.g, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(r / 10).toFixed(3)})`);
       // homogenized: what comes out drains during 02; everything has drained by 03
       const h = it.out ? smooth(0.35, 1.0, t) : smooth(1.3, 2.0, t);
       const deg = ((a.deg ?? 0) + ((b.deg ?? 0) - (a.deg ?? 0)) * f) * loopW; // further round the loop: greyer, blurrier
       // tinted films start in their hue; everything drains to black and white as it homogenizes
-      e.sat.setAttribute('values', mixM(it.tone || ID, GRAY, h)); e.ob.style.opacity = 0;
-      e.gr.style.fill = '#a9a8a3'; e.gr.style.opacity = (deg * 0.75).toFixed(3);
+      attr(e.sat, 'values', mixM(it.tone || ID, GRAY, h)); css(e.ob, 'opacity', '0');
+      css(e.gr, 'fill', '#a9a8a3'); css(e.gr, 'opacity', (deg * 0.75).toFixed(3));
       // depth only on the varied films on the left and the first one in your feed, fading as they lose their colour; the rest stay flat
       const dw = (!it.out || i === 9) && !it.extra ? 1 - h : 0;
-      e.soft.style.opacity = dw.toFixed(3); e.sh.style.opacity = dw.toFixed(3);
-      e.k1.setAttribute('offset', (1 - 0.385 * dw).toFixed(3)); e.k2.setAttribute('offset', (1 - 0.04 * dw).toFixed(3)); // fade from 8 to 12.5 out from the shifted centre
-      e.blur.setAttribute('stdDeviation', (deg * 2.6 * (10 / Math.max(r, 1))).toFixed(2));
-      e.g.firstElementChild.style.opacity = it.extra && mode !== 'stills' ? 0 : 1 - toBlob;
-      e.bl.style.opacity = (toBlob * (1 - toDot)).toFixed(3);
-      e.dt.style.opacity = toDot;
-      e.dt.style.fill = q.g > 0.02 ? `color-mix(in srgb, #b4b3ad ${Math.round(q.g * 100)}%, var(--ink))` : 'var(--ink)';
+      css(e.soft, 'opacity', dw.toFixed(3)); css(e.soft, 'display', dw > 0.001 ? '' : 'none'); css(e.sh, 'opacity', dw.toFixed(3));
+      attr(e.k1, 'offset', (1 - 0.385 * dw).toFixed(3)); attr(e.k2, 'offset', (1 - 0.04 * dw).toFixed(3)); // fade from 8 to 12.5 out from the shifted centre
+      attr(e.blur, 'stdDeviation', (deg * 2.6 * (10 / Math.max(r, 1))).toFixed(2));
+      const pic = it.extra && mode !== 'stills' ? 0 : 1 - toBlob;
+      css(e.g.firstElementChild, 'opacity', pic.toFixed(3)); css(e.g.firstElementChild, 'display', pic > 0.001 ? '' : 'none');
+      css(e.bl, 'opacity', (toBlob * (1 - toDot)).toFixed(3));
+      css(e.dt, 'opacity', String(toDot));
+      css(e.dt, 'fill', q.g > 0.02 ? `color-mix(in srgb, #b4b3ad ${Math.round(q.g * 100)}%, var(--ink))` : 'var(--ink)');
     });
   }
 
@@ -142,8 +153,8 @@ window.ProblemViz = function (svg) {
   const LOOP0 = layers[2].innerHTML, RX = 150, RY = 104;
   function spiral(t) {
     const s = smooth(2.4, 3.4, t); // with 04 (its text arrives at 2.5), starting just before
-    layers.forEach((l, i) => { l.style.opacity = i === 2 ? 1 : 0; });
-    feedEl.style.opacity = 0;
+    layers.forEach((l, i) => { css(l, 'opacity', i === 2 ? '1' : '0'); });
+    css(feedEl, 'opacity', '0');
     // One path, u = 0 (outer end) .. 1 (inner end). At m = 0 it is exactly the loop: one turn, its two ends meeting.
     // As m grows the inner end is drawn in towards the middle, so the loop opens into a single spiral that ends inside the dot.
     // The whole thing turns a little the way the arrows point, and the orbs ride along it, inward.
@@ -161,26 +172,26 @@ window.ProblemViz = function (svg) {
       const o = (1 - smooth(0.42, 0.26, q.f)).toFixed(2);
       arr += `<path d="M${q.x + Math.cos(d + 2.6) * sz} ${q.y + Math.sin(d + 2.6) * sz}L${q.x} ${q.y}L${q.x + Math.cos(d - 2.6) * sz} ${q.y + Math.sin(d - 2.6) * sz}" style="fill:none;stroke:var(--grey);stroke-width:.7;opacity:${o}"/>`;
     }
-    layers[2].innerHTML = (u0 < 1 ? `<path d="M${pts.join('L')}" style="fill:none;stroke:var(--grey);stroke-width:.7"/>` : '')
-      + arr + `<g style="opacity:${(1 - smooth(0, 0.2, s)).toFixed(2)}">${line(`M${BX + 30} ${BY}L350 ${BY}`)}${line(`M50 ${BY}L${BX - 30} ${BY}`)}</g>`;
-    box.style.opacity = 1;
-    box.setAttribute('r', (30 + 4 * smooth(0.6, 1, s)).toFixed(2)); // it takes them all in, and grows a little
+    setHTML(layers[2], (u0 < 1 ? `<path d="M${pts.join('L')}" style="fill:none;stroke:var(--grey);stroke-width:.7"/>` : '')
+      + arr + `<g style="opacity:${(1 - smooth(0, 0.2, s)).toFixed(2)}">${line(`M${BX + 30} ${BY}L350 ${BY}`)}${line(`M50 ${BY}L${BX - 30} ${BY}`)}</g>`);
+    css(box, 'opacity', '1');
+    attr(box, 'r', (30 + 4 * smooth(0.6, 1, s)).toFixed(2)); // it takes them all in, and grows a little
     items.forEach((it, i) => {
       const e = els[i], k = it.keys[2];
-      if (!k.a) { e.g.style.opacity = 0; return; }
+      if (!k.a) { show(e, 0); return; }
       const a0 = Math.atan2((k.y - BY) / RY, (k.x - BX) / RX), deg = k.deg ?? 0;
       const start = ((((0.25 - a0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI); // its place along the loop
       const u = Math.min(1, start + S), q = P(u);
       const into = smooth(0.42, 0.26, q.f); // reaching the dot
       const r = 11 * (0.5 + 0.5 * q.f);
-      e.g.setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${(r / 10).toFixed(3)})`);
-      e.g.style.opacity = (1 - into).toFixed(3);
-      e.sat.setAttribute('values', mixM(GRAY, GRAY, 0)); e.ob.style.opacity = 0;
+      show(e, 1 - into); if (1 - into <= 0.001) return;
+      attr(e.g, 'transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${(r / 10).toFixed(3)})`);
+      attr(e.sat, 'values', mixM(GRAY, GRAY, 0)); css(e.ob, 'opacity', '0');
       const dark = smooth(0.15, 0.7, 1 - q.f);
-      e.gr.style.fill = `color-mix(in srgb, #0b0b0b ${Math.round(dark * 100)}%, #a9a8a3)`; e.gr.style.opacity = Math.max(deg * 0.75, dark).toFixed(3);
-      e.soft.style.opacity = 0; e.sh.style.opacity = 0; e.k1.setAttribute('offset', 1); e.k2.setAttribute('offset', 1);
-      e.blur.setAttribute('stdDeviation', (deg * 2.6 * (10 / Math.max(r, 1)) * (1 - dark)).toFixed(2));
-      e.g.firstElementChild.style.opacity = 1; e.bl.style.opacity = 0; e.dt.style.opacity = 0;
+      css(e.gr, 'fill', `color-mix(in srgb, #0b0b0b ${Math.round(dark * 100)}%, #a9a8a3)`); css(e.gr, 'opacity', Math.max(deg * 0.75, dark).toFixed(3));
+      css(e.soft, 'opacity', '0'); css(e.soft, 'display', 'none'); css(e.sh, 'opacity', '0'); attr(e.k1, 'offset', '1'); attr(e.k2, 'offset', '1');
+      attr(e.blur, 'stdDeviation', (deg * 2.6 * (10 / Math.max(r, 1)) * (1 - dark)).toFixed(2));
+      css(e.g.firstElementChild, 'opacity', '1'); css(e.g.firstElementChild, 'display', ''); css(e.bl, 'opacity', '0'); css(e.dt, 'opacity', '0');
     });
   }
   draw(0);

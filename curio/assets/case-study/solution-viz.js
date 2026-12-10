@@ -174,6 +174,7 @@ window.SolutionViz = function (container) {
     + `<rect id="morph" style="stroke:var(--ink)"/>` + BEATS.map((_, i) => `<g class="beat" data-i="${i}"></g>`).join('') + `<g id="flow"></g></svg></div>`; // the shape under each beat's pieces, so the tag's name sits on top
   const groups = [...frames.querySelectorAll('.beat')], morph = frames.querySelector('#morph');
   const last = BEATS.map(() => -1);
+  const lastHtml = BEATS.map(() => '');
 
   // ts runs 0..5 across the beats (text k shows for ts in [k, k+1)). Around each change the shape morphs (k+0.84 .. k+1.08);
   // the old beat's pieces leave just before, the new beat's arrive just after, then its motion plays (u 0..1) and holds.
@@ -198,7 +199,7 @@ window.SolutionViz = function (container) {
       const outA = i === N ? 1 : same(i + 1) ? 1 - smooth(i + 0.9, i + 0.98, ts) : 1 - smooth(i + 0.78, i + 0.86, ts);
       const a = Math.min(inA, outA), u = clamp((ts - i - 0.14) / 0.62);
       g.style.opacity = a.toFixed(3); g.style.display = a > 0.001 ? '' : 'none';
-      if (a > 0.001 && Math.abs(u - last[i]) > 0.0005) { g.innerHTML = BEATS[i](u); last[i] = u; }
+      if (a > 0.001 && Math.abs(u - last[i]) > 0.0005) { const h = BEATS[i](u); if (h !== lastHtml[i]) { g.innerHTML = h; lastHtml[i] = h; } last[i] = u; }
     });
   }
   /* once the last beat's lines are drawn, titles keep flowing along them on their own clock (like the spinning shapes):
@@ -216,9 +217,14 @@ window.SolutionViz = function (container) {
       const c = ((now / 1000) / dur + k * 0.37) % 1.5; if (c >= 1) return; // and each rests a while between trips
       const t = c, [px, py] = arcAt(a, b, t);
       out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.2" style="fill:var(--ink);opacity:${(vis * est * smooth(0, 0.1, t) * (1 - smooth(0.9, 1, t))).toFixed(2)}"/>`; });
-    flow.innerHTML = out;
-    requestAnimationFrame(flowLoop);
+    if (out !== lastFlow) { flow.innerHTML = out; lastFlow = out; }
+    if (onScreen) requestAnimationFrame(flowLoop); else looping = false;
   }
+  // the loop only runs while the drawing is on screen
+  let lastFlow = '', onScreen = true, looping = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((en) => {
+    onScreen = en.isIntersecting; if (onScreen && !looping) { looping = true; requestAnimationFrame(flowLoop); }
+  })).observe(container);
   requestAnimationFrame(flowLoop);
   draw(0);
   return draw;
