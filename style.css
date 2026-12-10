@@ -96,6 +96,12 @@ a:hover { text-decoration: underline; }
 }
 
 .home .column { width: 100%; }
+/* On phones the footnotes come last, after Selected work: the about column's
+   children join the page's column so the notes can be moved to the end. */
+@media (max-width: 849px) {
+  .home .column.about { display: contents; }
+  .home .notes { order: 1; margin-top: 50px; }
+}
 @media (min-width: 850px) {
   .home .column.about { width: 48%; }
   .home .column.work { width: 47%; }
